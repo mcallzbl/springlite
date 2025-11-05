@@ -206,15 +206,10 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
      * @return 系统属性
      */
     @Override
+    @SuppressWarnings("unchecked")
     public Map<String, Object> getSystemProperties() {
         try {
-            Properties props = System.getProperties();
-            Map<String, Object> res = new LinkedHashMap<>(props.size());
-
-            for(Map.Entry<Object, Object> entry : props.entrySet()) {
-                res.put(entry.getKey().toString(), entry.getValue());
-            }
-            return Collections.unmodifiableMap(res);
+            return (Map<String, Object>) (Map<?, ?>) System.getProperties();
         } catch (SecurityException ex) {
             return Collections.emptyMap();
         }
@@ -225,9 +220,10 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
      *
      * @return 系统环境变量
      */
+    @SuppressWarnings("unchecked")
     public Map<String, Object> getSystemEnvironment() {
         try {
-            return new HashMap<>(System.getenv());
+            return (Map<String, Object>) (Map<?, ?>) System.getenv();
         } catch (Exception ex) {
             return Collections.emptyMap();
         }
