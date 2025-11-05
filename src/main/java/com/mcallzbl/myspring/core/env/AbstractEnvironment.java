@@ -80,6 +80,27 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
     }
 
     /**
+     * 添加活跃的profile
+     *
+     * @param profile 活跃的profile
+     */
+    @Override
+    public void addActiveProfile(String profile) {
+        validateProfile(profile);
+        activeProfiles.add(profile);
+    }
+
+    /**
+     * 获取活跃的profiles
+     *
+     * @return 活跃的profiles数组
+     */
+    @Override
+    public String[] getActiveProfiles() {
+        return activeProfiles.toArray(new String[0]);
+    }
+
+    /**
      * 设置活跃的profiles
      *
      * @param profiles 活跃的profiles数组
@@ -100,14 +121,13 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
     }
 
     /**
-     * 添加活跃的profile
+     * 获取默认的profiles
      *
-     * @param profile 活跃的profile
+     * @return 默认的profiles数组
      */
     @Override
-    public void addActiveProfile(String profile) {
-        validateProfile(profile);
-        activeProfiles.add(profile);
+    public String[] getDefaultProfiles() {
+        return this.defaultProfiles.toArray(new String[0]);
     }
 
     /**
@@ -121,32 +141,12 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
             return;
         }
 
-        for(String profile : profiles) {
+        for (String profile : profiles) {
             validateProfile(profile);
         }
 
         defaultProfiles.clear();
         Collections.addAll(this.defaultProfiles, profiles);
-    }
-
-    /**
-     * 获取活跃的profiles
-     *
-     * @return 活跃的profiles数组
-     */
-    @Override
-    public String[] getActiveProfiles() {
-        return activeProfiles.toArray(new String[0]);
-    }
-
-    /**
-     * 获取默认的profiles
-     *
-     * @return 默认的profiles数组
-     */
-    @Override
-    public String[] getDefaultProfiles() {
-        return this.defaultProfiles.toArray(new String[0]);
     }
 
     /**
@@ -288,7 +288,7 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
     /**
      * 获取指定名称的属性值，如果不存在则使用默认值
      *
-     * @param key 属性名称
+     * @param key          属性名称
      * @param defaultValue 默认值
      * @return 属性值，如果不存在返回默认值
      */
@@ -301,9 +301,9 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
     /**
      * 获取指定名称的属性值，并转换为指定类型
      *
-     * @param key 属性名称
+     * @param key        属性名称
      * @param targetType 目标类型
-     * @param <T> 目标类型泛型
+     * @param <T>        目标类型泛型
      * @return 属性值，如果不存在返回null
      */
     @Override
@@ -318,10 +318,10 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
     /**
      * 获取指定名称的属性值，并转换为指定类型，如果不存在则使用默认值
      *
-     * @param key 属性名称
-     * @param targetType 目标类型
+     * @param key          属性名称
+     * @param targetType   目标类型
      * @param defaultValue 默认值
-     * @param <T> 目标类型泛型
+     * @param <T>          目标类型泛型
      * @return 属性值，如果不存在返回默认值
      */
     @Override
@@ -347,13 +347,12 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
     }
 
 
-
     /**
      * 将字符串值转换为目标类型
      *
-     * @param value 字符串值
+     * @param value      字符串值
      * @param targetType 目标类型
-     * @param <T> 目标类型泛型
+     * @param <T>        目标类型泛型
      * @return 转换后的值
      */
     private <T> T convertValueToTargetType(String value, Class<T> targetType) {
