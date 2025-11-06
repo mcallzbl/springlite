@@ -189,7 +189,9 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
      *
      * @throws BeansException 如果初始化过程中发生错误
      */
-    protected abstract void onRefresh() throws BeansException;
+    protected void onRefresh() throws BeansException {
+
+    }
 
     /**
      * 注册监听器
@@ -236,7 +238,9 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
      *
      * @param ex 导致取消的异常
      */
-    protected abstract void cancelRefresh(BeansException ex);
+    protected void cancelRefresh(BeansException ex) {
+
+    }
 
     /**
      * 发布应用事件
