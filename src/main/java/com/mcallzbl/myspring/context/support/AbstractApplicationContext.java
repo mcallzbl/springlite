@@ -18,7 +18,7 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
     /**
      * 应用上下文名称
      */
-    private String applicationName = "";
+    private final String applicationName = "";
 
     /**
      * 应用上下文启动时间
