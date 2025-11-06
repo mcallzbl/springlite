@@ -71,7 +71,6 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
     protected void registerDisposableBeanIfNecessary(String beanName, Object bean, BeanDefinition beanDefinition) {
 
         if (!beanDefinition.isSingleton()) {
-            return;
         }
 
         // TODO

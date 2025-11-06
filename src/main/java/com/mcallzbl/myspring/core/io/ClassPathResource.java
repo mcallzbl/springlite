@@ -11,11 +11,7 @@ import java.io.InputStream;
  * @version 1.0
  * @since 2025/11/4
  */
-public class ClassPathResource implements Resource {
-
-    private final String path;
-
-    private final ClassLoader classLoader;
+public record ClassPathResource(String path, ClassLoader classLoader) implements Resource {
 
     public ClassPathResource(String path) {
         this(path, null);
@@ -52,14 +48,6 @@ public class ClassPathResource implements Resource {
     @Override
     public String getDescription() {
         return "类路径资源 [" + path + "]";
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public ClassLoader getClassLoader() {
-        return classLoader;
     }
 
 

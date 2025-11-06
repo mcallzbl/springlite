@@ -2,11 +2,15 @@ package com.mcallzbl.myspring.context.support;
 
 import com.mcallzbl.myspring.bean.factory.BeansException;
 import com.mcallzbl.myspring.bean.factory.ConfigurableListableBeanFactory;
+import com.mcallzbl.myspring.bean.factory.config.BeanFactoryPostProcessor;
+import com.mcallzbl.myspring.bean.factory.config.BeanPostProcessor;
 import com.mcallzbl.myspring.context.ConfigurableApplicationContext;
 import com.mcallzbl.myspring.context.event.ApplicationEventMulticaster;
 import com.mcallzbl.myspring.core.env.ConfigurableEnvironment;
 import com.mcallzbl.myspring.core.env.StandardEnvironment;
 import com.mcallzbl.myspring.core.io.DefaultResourceLoader;
+
+import java.util.Map;
 
 /**
  * @author mcallzbl
@@ -50,6 +54,30 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 
         // 2. 创建BeanFactory，并加载BeanDefinition
         ConfigurableListableBeanFactory beanFactory = obtainFreshBeanFactory();
+
+        // 3. 准备BeanFactory，设置类加载器等
+        prepareBeanFactory(beanFactory);
+
+        try {
+            // 4. 允许子类在标准初始化后修改应用上下文的内部BeanFactory
+            postProcessBeanFactory(beanFactory);
+
+            // 5. 调用BeanFactoryPostProcessor，修改BeanDefinition
+            invokeBeanFactoryPostProcessors(beanFactory);
+
+            // 6. 注册BeanPostProcessor，这些处理器在Bean初始化时使用
+            registerBeanPostProcessors(beanFactory);
+
+
+        } catch (BeansException e) {
+            // 12. 销毁已创建的单例Bean
+            destroyBeans();
+
+            // 13. 重置上下文活动标志
+            cancelRefresh(e);
+
+            throw e;
+        }
     }
 
     /**
@@ -123,5 +151,63 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
     public void prepareBeanFactory(ConfigurableListableBeanFactory beanFactory) {
         beanFactory.addBeanPostProcessor(new ApplicationContextAwareProcessor(this));
     }
+
+    /**
+     * 允许子类在标准初始化后修改应用上下文的内部BeanFactory
+     *
+     * @param beanFactory BeanFactory
+     * @throws BeansException 如果处理过程中发生错误
+     */
+    protected abstract void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory);
+
+    /**
+     * 调用BeanFactoryPostProcessor，修改BeanDefinition
+     *
+     * @param beanFactory BeanFactory
+     * @throws BeansException 如果处理过程中发生错误
+     */
+    protected void invokeBeanFactoryPostProcessors(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+        Map<String, BeanFactoryPostProcessor> postProcessors = beanFactory.getBeansOfType(BeanFactoryPostProcessor.class);
+        for (BeanFactoryPostProcessor postProcessor : postProcessors.values()) {
+            postProcessor.postProcessBeanFactory(beanFactory);
+        }
+    }
+
+    /**
+     * 注册BeanPostProcessor，这些处理器在Bean初始化时使用
+     *
+     * @param beanFactory BeanFactory
+     * @throws BeansException 如果处理过程中发生错误
+     */
+    protected void registerBeanPostProcessors(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+        // 获取所有BeanPostProcessor类型的bean
+        Map<String, BeanPostProcessor> postProcessorMap = beanFactory.getBeansOfType(BeanPostProcessor.class);
+        for (BeanPostProcessor postProcessor : postProcessorMap.values()) {
+            beanFactory.addBeanPostProcessor(postProcessor);
+        }
+    }
+
+
+    /**
+     * 销毁已创建的单例Bean
+     */
+    protected void destroyBeans() {
+        getBeanFactory().destroySingletons();
+    }
+
+    /**
+     * 重置上下文活动标志
+     *
+     * @param ex 导致取消的异常
+     */
+    protected abstract void cancelRefresh(BeansException ex);
+
+    /**
+     * 获取Bean工厂
+     *
+     * @return ConfigurableListableBeanFactory
+     * @throws IllegalStateException 如果工厂尚未创建
+     */
+    public abstract ConfigurableListableBeanFactory getBeanFactory() throws IllegalStateException;
 
 }

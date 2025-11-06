@@ -17,14 +17,14 @@ public interface ApplicationEventMulticaster {
      *
      * @param listener 要添加的监听器
      */
-    void addApplicationListener(ApplicationListener<?> listener);
+    void addApplicationListener(ApplicationListener<ApplicationEvent> listener);
 
     /**
      * 移除事件监听器
      *
      * @param listener 要移除的监听器
      */
-    void removeApplicationListener(ApplicationListener<?> listener);
+    void removeApplicationListener(ApplicationListener<ApplicationEvent> listener);
 
     /**
      * 删除所有监听器
