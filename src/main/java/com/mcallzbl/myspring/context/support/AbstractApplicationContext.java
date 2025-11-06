@@ -1,6 +1,7 @@
 package com.mcallzbl.myspring.context.support;
 
 import com.mcallzbl.myspring.bean.factory.BeansException;
+import com.mcallzbl.myspring.bean.factory.ConfigurableListableBeanFactory;
 import com.mcallzbl.myspring.context.ConfigurableApplicationContext;
 import com.mcallzbl.myspring.context.event.ApplicationEventMulticaster;
 import com.mcallzbl.myspring.core.env.ConfigurableEnvironment;
@@ -46,6 +47,9 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
         // TODO
         // 1. 准备刷新上下文环境
         prepareRefresh();
+
+        // 2. 创建BeanFactory，并加载BeanDefinition
+        ConfigurableListableBeanFactory beanFactory = obtainFreshBeanFactory();
     }
 
     /**
@@ -102,6 +106,22 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
      */
     protected ConfigurableEnvironment createEnvironment() {
         return new StandardEnvironment();
+    }
+
+    /**
+     * 获取新的BeanFactory
+     *
+     * @return 可配置的ListableBeanFactory
+     */
+    protected abstract ConfigurableListableBeanFactory obtainFreshBeanFactory();
+
+    /**
+     * 准备BeanFactory
+     *
+     * @param beanFactory BeanFactory
+     */
+    public void prepareBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+        beanFactory.addBeanPostProcessor(new ApplicationContextAwareProcessor(this));
     }
 
 }
