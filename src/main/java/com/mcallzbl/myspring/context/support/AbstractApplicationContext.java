@@ -54,7 +54,6 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 
     @Override
     public void refresh() throws BeansException {
-        // TODO
         // 1. 准备刷新上下文环境
         prepareRefresh();
 
