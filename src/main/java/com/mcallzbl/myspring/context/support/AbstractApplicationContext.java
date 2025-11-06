@@ -4,12 +4,18 @@ import com.mcallzbl.myspring.bean.factory.BeansException;
 import com.mcallzbl.myspring.bean.factory.ConfigurableListableBeanFactory;
 import com.mcallzbl.myspring.bean.factory.config.BeanFactoryPostProcessor;
 import com.mcallzbl.myspring.bean.factory.config.BeanPostProcessor;
+import com.mcallzbl.myspring.context.ApplicationEvent;
+import com.mcallzbl.myspring.context.ApplicationListener;
 import com.mcallzbl.myspring.context.ConfigurableApplicationContext;
 import com.mcallzbl.myspring.context.event.ApplicationEventMulticaster;
+import com.mcallzbl.myspring.context.event.ContextClosedEvent;
+import com.mcallzbl.myspring.context.event.ContextRefreshedEvent;
+import com.mcallzbl.myspring.context.event.SimpleApplicationEventMulticaster;
 import com.mcallzbl.myspring.core.env.ConfigurableEnvironment;
 import com.mcallzbl.myspring.core.env.StandardEnvironment;
 import com.mcallzbl.myspring.core.io.DefaultResourceLoader;
 
+import java.util.Collection;
 import java.util.Map;
 
 /**
@@ -23,7 +29,7 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
     /**
      * 应用上下文名称
      */
-    private final String applicationName = "";
+    private String applicationName = "";
 
     /**
      * 应用上下文启动时间
@@ -68,7 +74,20 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
             // 6. 注册BeanPostProcessor，这些处理器在Bean初始化时使用
             registerBeanPostProcessors(beanFactory);
 
+            // 7. 初始化事件多播器
+            initApplicationEventMulticaster();
 
+            // 8. 初始化特定子类的其他bean
+            onRefresh();
+
+            // 9. 注册监听器
+            registerListeners();
+
+            // 10. 完成所有单例Bean的实例化
+            finishBeanFactoryInitialization(beanFactory);
+
+            // 11. 完成刷新过程，发布事件
+            finishRefresh();
         } catch (BeansException e) {
             // 12. 销毁已创建的单例Bean
             destroyBeans();
@@ -100,6 +119,265 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
      */
     protected void initPropertySources() {
         // TODO 默认实现为空，子类可以覆盖
+    }
+
+    /**
+     * 获取新的BeanFactory
+     *
+     * @return 可配置的ListableBeanFactory
+     */
+    protected abstract ConfigurableListableBeanFactory obtainFreshBeanFactory();
+
+
+    /**
+     * 准备BeanFactory
+     *
+     * @param beanFactory BeanFactory
+     */
+    public void prepareBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+        // 添加ApplicationContextAwareProcessor，处理Aware接口
+        beanFactory.addBeanPostProcessor(new ApplicationContextAwareProcessor(this));
+    }
+
+    /**
+     * 允许子类在标准初始化后修改应用上下文的内部BeanFactory
+     *
+     * @param beanFactory BeanFactory
+     * @throws BeansException 如果处理过程中发生错误
+     */
+    protected void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+        // 默认实现为空，子类可以覆盖
+    }
+
+    /**
+     * 调用BeanFactoryPostProcessor，修改BeanDefinition
+     *
+     * @param beanFactory BeanFactory
+     * @throws BeansException 如果处理过程中发生错误
+     */
+    protected void invokeBeanFactoryPostProcessors(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+        // 获取所有BeanFactoryPostProcessor类型的bean
+        Map<String, BeanFactoryPostProcessor> postProcessorMap = beanFactory.getBeansOfType(BeanFactoryPostProcessor.class);
+        for (BeanFactoryPostProcessor postProcessor : postProcessorMap.values()) {
+            postProcessor.postProcessBeanFactory(beanFactory);
+        }
+    }
+
+    /**
+     * 注册BeanPostProcessor，这些处理器在Bean初始化时使用
+     *
+     * @param beanFactory BeanFactory
+     * @throws BeansException 如果处理过程中发生错误
+     */
+    protected void registerBeanPostProcessors(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+        // 获取所有BeanPostProcessor类型的bean
+        Map<String, BeanPostProcessor> postProcessorMap = beanFactory.getBeansOfType(BeanPostProcessor.class);
+        for (BeanPostProcessor postProcessor : postProcessorMap.values()) {
+            beanFactory.addBeanPostProcessor(postProcessor);
+        }
+    }
+
+    /**
+     * 初始化时间多播器
+     */
+    protected void initApplicationEventMulticaster() {
+        ConfigurableListableBeanFactory beanFactory = getBeanFactory();
+        applicationEventMulticaster = new SimpleApplicationEventMulticaster(beanFactory);
+    }
+
+    /**
+     * 初始化特定子类的其他bean
+     *
+     * @throws BeansException 如果初始化过程中发生错误
+     */
+    protected abstract void onRefresh() throws BeansException;
+
+    /**
+     * 注册监听器
+     */
+    @SuppressWarnings("rawtypes")
+    protected void registerListeners() {
+        // 获取所有ApplicationListener类型的bean
+        Collection<ApplicationListener> listeners = getBeansOfType(ApplicationListener.class).values();
+        for (ApplicationListener listener : listeners) {
+            applicationEventMulticaster.addApplicationListener(listener);
+        }
+    }
+
+    /**
+     * 完成所有单例Bean的实例化
+     *
+     * @param beanFactory BeanFactory
+     */
+    protected void finishBeanFactoryInitialization(ConfigurableListableBeanFactory beanFactory) {
+        // 初始化所有剩余的单例Bean
+        beanFactory.preInstantiateSingletons();
+    }
+
+    /**
+     * 完成刷新过程，发布事件
+     */
+    protected void finishRefresh() {
+        // 记录启动时间
+        this.startupDate = System.currentTimeMillis();
+
+        // 发布上下文刷新事件
+        publishEvent(new ContextRefreshedEvent(this));
+    }
+
+    /**
+     * 销毁已创建的单例Bean
+     */
+    protected void destroyBeans() {
+        getBeanFactory().destroySingletons();
+    }
+
+    /**
+     * 重置上下文活动标志
+     *
+     * @param ex 导致取消的异常
+     */
+    protected abstract void cancelRefresh(BeansException ex);
+
+    /**
+     * 发布应用事件
+     *
+     * @param event 要发布的事件
+     */
+    @Override
+    public void publishEvent(ApplicationEvent event) {
+        applicationEventMulticaster.multicastEvent(event);
+    }
+
+    /**
+     * 关闭应用上下文
+     */
+    public void close() {
+        // 发布上下文关闭事件
+        publishEvent(new ContextClosedEvent(this));
+
+        //销毁所有单例Bean
+        destroyBeans();
+    }
+
+    /**
+     * 获取Bean工厂
+     *
+     * @return ConfigurableListableBeanFactory
+     * @throws IllegalStateException 如果工厂尚未创建
+     */
+    public abstract ConfigurableListableBeanFactory getBeanFactory() throws IllegalStateException;
+
+    /**
+     * 获取应用上下文名称
+     *
+     * @return 应用上下文名称
+     */
+    @Override
+    public String getApplicationName() {
+        return this.applicationName;
+    }
+
+    /**
+     * 设置应用上下文名称
+     *
+     * @param applicationName 应用上下文名称
+     */
+    public void setApplicationName(String applicationName) {
+        this.applicationName = applicationName;
+    }
+
+    /**
+     * 获取应用上下文启动时间
+     *
+     * @return 启动时间（毫秒）
+     */
+    @Override
+    public long getStartupDate() {
+        return this.startupDate;
+    }
+
+    /**
+     * 从Bean工厂获取Bean
+     *
+     * @param name Bean名称
+     * @return Bean实例
+     * @throws BeansException 如果获取Bean失败
+     */
+    @Override
+    public Object getBean(String name) throws BeansException {
+        return getBeanFactory().getBean(name);
+    }
+
+    /**
+     * 从Bean工厂获取指定类型的Bean
+     *
+     * @param name         Bean名称
+     * @param requiredType Bean类型
+     * @return Bean实例
+     * @throws BeansException 如果获取Bean失败
+     */
+    @Override
+    public <T> T getBean(String name, Class<T> requiredType) throws BeansException {
+        return getBeanFactory().getBean(name, requiredType);
+    }
+
+    /**
+     * 从Bean工厂获取指定类型的Bean
+     *
+     * @param requiredType Bean类型
+     * @return Bean实例
+     * @throws BeansException 如果获取Bean失败
+     */
+    @Override
+    public <T> T getBean(Class<T> requiredType) throws BeansException {
+        return getBeanFactory().getBean(requiredType);
+    }
+
+    /**
+     * 从Bean工厂获取带构造参数的Bean
+     *
+     * @param name Bean名称
+     * @param args 构造参数
+     * @return Bean实例
+     * @throws BeansException 如果获取Bean失败
+     */
+    @Override
+    public Object getBean(String name, Object... args) throws BeansException {
+        return getBeanFactory().getBean(name, args);
+    }
+
+    /**
+     * 检查Bean是否存在
+     *
+     * @param name Bean名称
+     * @return 如果存在返回true
+     */
+    @Override
+    public boolean containsBean(String name) {
+        return getBeanFactory().containsBean(name);
+    }
+
+    /**
+     * 获取指定类型的所有Bean
+     *
+     * @param type Bean类型
+     * @return Bean名称到Bean实例的映射
+     * @throws BeansException 如果获取失败
+     */
+    @Override
+    public <T> Map<String, T> getBeansOfType(Class<T> type) throws BeansException {
+        return getBeanFactory().getBeansOfType(type);
+    }
+
+    /**
+     * 获取所有Bean定义的名称
+     *
+     * @return Bean定义名称数组
+     */
+    @Override
+    public String[] getBeanDefinitionNames() {
+        return getBeanFactory().getBeanDefinitionNames();
     }
 
     /**
@@ -135,79 +413,5 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
     protected ConfigurableEnvironment createEnvironment() {
         return new StandardEnvironment();
     }
-
-    /**
-     * 获取新的BeanFactory
-     *
-     * @return 可配置的ListableBeanFactory
-     */
-    protected abstract ConfigurableListableBeanFactory obtainFreshBeanFactory();
-
-    /**
-     * 准备BeanFactory
-     *
-     * @param beanFactory BeanFactory
-     */
-    public void prepareBeanFactory(ConfigurableListableBeanFactory beanFactory) {
-        beanFactory.addBeanPostProcessor(new ApplicationContextAwareProcessor(this));
-    }
-
-    /**
-     * 允许子类在标准初始化后修改应用上下文的内部BeanFactory
-     *
-     * @param beanFactory BeanFactory
-     * @throws BeansException 如果处理过程中发生错误
-     */
-    protected abstract void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory);
-
-    /**
-     * 调用BeanFactoryPostProcessor，修改BeanDefinition
-     *
-     * @param beanFactory BeanFactory
-     * @throws BeansException 如果处理过程中发生错误
-     */
-    protected void invokeBeanFactoryPostProcessors(ConfigurableListableBeanFactory beanFactory) throws BeansException {
-        Map<String, BeanFactoryPostProcessor> postProcessors = beanFactory.getBeansOfType(BeanFactoryPostProcessor.class);
-        for (BeanFactoryPostProcessor postProcessor : postProcessors.values()) {
-            postProcessor.postProcessBeanFactory(beanFactory);
-        }
-    }
-
-    /**
-     * 注册BeanPostProcessor，这些处理器在Bean初始化时使用
-     *
-     * @param beanFactory BeanFactory
-     * @throws BeansException 如果处理过程中发生错误
-     */
-    protected void registerBeanPostProcessors(ConfigurableListableBeanFactory beanFactory) throws BeansException {
-        // 获取所有BeanPostProcessor类型的bean
-        Map<String, BeanPostProcessor> postProcessorMap = beanFactory.getBeansOfType(BeanPostProcessor.class);
-        for (BeanPostProcessor postProcessor : postProcessorMap.values()) {
-            beanFactory.addBeanPostProcessor(postProcessor);
-        }
-    }
-
-
-    /**
-     * 销毁已创建的单例Bean
-     */
-    protected void destroyBeans() {
-        getBeanFactory().destroySingletons();
-    }
-
-    /**
-     * 重置上下文活动标志
-     *
-     * @param ex 导致取消的异常
-     */
-    protected abstract void cancelRefresh(BeansException ex);
-
-    /**
-     * 获取Bean工厂
-     *
-     * @return ConfigurableListableBeanFactory
-     * @throws IllegalStateException 如果工厂尚未创建
-     */
-    public abstract ConfigurableListableBeanFactory getBeanFactory() throws IllegalStateException;
 
 }

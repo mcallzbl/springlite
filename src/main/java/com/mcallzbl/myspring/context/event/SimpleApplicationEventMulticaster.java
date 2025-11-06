@@ -19,7 +19,7 @@ public class SimpleApplicationEventMulticaster implements ApplicationEventMultic
     /**
      * 监听器列表
      */
-    private final List<ApplicationListener<ApplicationEvent>> listeners = new ArrayList<>();
+    private final List<ApplicationListener<?>> listeners = new ArrayList<>();
 
     /**
      * Bean工厂，用于获取监听器
@@ -50,7 +50,7 @@ public class SimpleApplicationEventMulticaster implements ApplicationEventMultic
      * @param listener 要添加的监听器
      */
     @Override
-    public void addApplicationListener(ApplicationListener<ApplicationEvent> listener) {
+    public void addApplicationListener(ApplicationListener<?> listener) {
         listeners.add(listener);
     }
 
@@ -60,7 +60,7 @@ public class SimpleApplicationEventMulticaster implements ApplicationEventMultic
      * @param listener 要移除的监听器
      */
     @Override
-    public void removeApplicationListener(ApplicationListener<ApplicationEvent> listener) {
+    public void removeApplicationListener(ApplicationListener<?> listener) {
         listeners.remove(listener);
     }
 
@@ -79,7 +79,7 @@ public class SimpleApplicationEventMulticaster implements ApplicationEventMultic
      */
     @Override
     public void multicastEvent(ApplicationEvent event) {
-        for (ApplicationListener<ApplicationEvent> listener : getApplicationListeners(event)) {
+        for (ApplicationListener<?> listener : getApplicationListeners(event)) {
             invokeListener(listener, event);
         }
     }
@@ -90,9 +90,9 @@ public class SimpleApplicationEventMulticaster implements ApplicationEventMultic
      * @param event 事件
      * @return 匹配的监听器列表
      */
-    private Collection<ApplicationListener<ApplicationEvent>> getApplicationListeners(ApplicationEvent event) {
-        List<ApplicationListener<ApplicationEvent>> allListeners = new ArrayList<>();
-        for (ApplicationListener<ApplicationEvent> listener : listeners) {
+    private Collection<ApplicationListener<?>> getApplicationListeners(ApplicationEvent event) {
+        List<ApplicationListener<?>> allListeners = new ArrayList<>();
+        for (ApplicationListener<?> listener : listeners) {
             if (supportsEvent(listener, event)) {
                 allListeners.add(listener);
             }
@@ -119,7 +119,8 @@ public class SimpleApplicationEventMulticaster implements ApplicationEventMultic
      * @param listener 监听器
      * @param event    事件
      */
-    private void invokeListener(ApplicationListener<ApplicationEvent> listener, ApplicationEvent event) {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void invokeListener(ApplicationListener listener, ApplicationEvent event) {
         try {
             listener.onApplicationEvent(event);
         } catch (Exception e) {
