@@ -1,8 +1,7 @@
-package com.mcallzbl.myspring.bean.factory;
+package com.mcallzbl.myspring.bean.factory.config;
 
 import com.mcallzbl.myspring.bean.BeansException;
-import com.mcallzbl.myspring.bean.factory.config.BeanPostProcessor;
-import com.mcallzbl.myspring.bean.factory.config.Scope;
+import com.mcallzbl.myspring.bean.factory.HierarchicalBeanFactory;
 
 /**
  * 可配置的BeanFactory接口
