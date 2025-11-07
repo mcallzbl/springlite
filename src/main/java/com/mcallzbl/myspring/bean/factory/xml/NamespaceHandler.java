@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.bean.factory.xml;
 
-import com.mcallzbl.myspring.bean.factory.BeansException;
+import com.mcallzbl.myspring.bean.BeansException;
 import com.mcallzbl.myspring.bean.factory.support.BeanDefinitionRegistry;
 import org.dom4j.Element;
 

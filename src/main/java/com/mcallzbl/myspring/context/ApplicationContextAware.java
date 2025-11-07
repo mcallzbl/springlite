@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.context;
 
-import com.mcallzbl.myspring.bean.factory.BeansException;
+import com.mcallzbl.myspring.bean.BeansException;
 
 /**
  * @author mcallzbl

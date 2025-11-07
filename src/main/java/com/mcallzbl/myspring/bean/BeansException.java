@@ -1,4 +1,4 @@
-package com.mcallzbl.myspring.bean.factory;
+package com.mcallzbl.myspring.bean;
 
 /**
  * @author mcallzbl

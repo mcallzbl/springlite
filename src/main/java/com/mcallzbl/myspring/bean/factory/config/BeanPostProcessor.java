@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.bean.factory.config;
 
-import com.mcallzbl.myspring.bean.factory.BeansException;
+import com.mcallzbl.myspring.bean.BeansException;
 
 /**
  * Bean后处理器接口

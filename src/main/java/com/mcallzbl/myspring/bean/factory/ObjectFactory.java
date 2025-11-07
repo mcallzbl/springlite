@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.bean.factory;
 
+import com.mcallzbl.myspring.bean.BeansException;
+
 /**
  * 对象工厂接口
  * 用于创建对象的工厂接口，为三级缓存提供支持

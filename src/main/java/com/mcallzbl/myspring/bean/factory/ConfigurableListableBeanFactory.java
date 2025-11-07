@@ -1,5 +1,6 @@
 package com.mcallzbl.myspring.bean.factory;
 
+import com.mcallzbl.myspring.bean.BeansException;
 import com.mcallzbl.myspring.bean.factory.config.BeanDefinition;
 import com.mcallzbl.myspring.bean.factory.config.BeanPostProcessor;
 

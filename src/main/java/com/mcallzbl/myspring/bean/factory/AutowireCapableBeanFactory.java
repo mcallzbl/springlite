@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.bean.factory;
 
+import com.mcallzbl.myspring.bean.BeansException;
+
 /**
  * 自动装配的BeanFactory接口
  * 提供自动装配Bean的方法

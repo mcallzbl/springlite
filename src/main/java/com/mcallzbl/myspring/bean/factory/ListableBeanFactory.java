@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.bean.factory;
 
+import com.mcallzbl.myspring.bean.BeansException;
+
 import java.util.Map;
 
 /**

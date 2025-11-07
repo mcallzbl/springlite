@@ -1,7 +1,6 @@
 package com.mcallzbl.myspring.bean;
 
 import com.mcallzbl.myspring.bean.factory.BeanFactory;
-import com.mcallzbl.myspring.bean.factory.BeansException;
 import com.mcallzbl.myspring.bean.factory.config.BeanDefinition;
 import com.mcallzbl.myspring.bean.factory.support.DefaultListableBeanFactory;
 import org.junit.jupiter.api.Assertions;

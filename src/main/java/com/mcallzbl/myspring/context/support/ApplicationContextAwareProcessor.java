@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.context.support;
 
-import com.mcallzbl.myspring.bean.factory.BeansException;
+import com.mcallzbl.myspring.bean.BeansException;
 import com.mcallzbl.myspring.bean.factory.config.BeanPostProcessor;
 import com.mcallzbl.myspring.context.ApplicationContext;
 import com.mcallzbl.myspring.context.ApplicationContextAware;

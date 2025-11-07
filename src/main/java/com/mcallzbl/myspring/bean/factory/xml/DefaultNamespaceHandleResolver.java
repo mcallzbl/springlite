@@ -15,7 +15,7 @@ import java.util.Properties;
  * 默认的命名空间处理器解析器实现
  * 从配置文件中加载命名空间URI到处理器类的映射
  */
-public class DefaultNamespaceHandleResolver implements NamespaceHandlerResolver{
+public class DefaultNamespaceHandleResolver implements NamespaceHandlerResolver {
 
     /**
      * 默认的处理器映射文件路径
@@ -55,7 +55,7 @@ public class DefaultNamespaceHandleResolver implements NamespaceHandlerResolver{
      */
     private void loadHandlerMappings(String handlerMappingsLocation) {
         Properties mappings = new Properties();
-        try (InputStream in = ClassUtils.getDefaultClassLoader().getResourceAsStream(handlerMappingsLocation)){
+        try (InputStream in = ClassUtils.getDefaultClassLoader().getResourceAsStream(handlerMappingsLocation)) {
             mappings.load(in);
             for (Map.Entry<Object, Object> entry : mappings.entrySet()) {
                 String namespaceUri = entry.getKey().toString();
@@ -89,7 +89,7 @@ public class DefaultNamespaceHandleResolver implements NamespaceHandlerResolver{
             handler.init();
             handlerCache.put(namespaceUri, handler);
             return handler;
-        }  catch (ClassNotFoundException ex) {
+        } catch (ClassNotFoundException ex) {
             throw new IllegalStateException("找不到命名空间处理器类: " + handlerClassName, ex);
         } catch (ReflectiveOperationException ex) {
             throw new IllegalStateException("无法实例化命名空间处理器类: " + handlerClassName, ex);

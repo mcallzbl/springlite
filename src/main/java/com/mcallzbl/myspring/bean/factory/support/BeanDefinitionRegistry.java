@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.bean.factory.support;
 
-import com.mcallzbl.myspring.bean.factory.BeansException;
+import com.mcallzbl.myspring.bean.BeansException;
 import com.mcallzbl.myspring.bean.factory.config.BeanDefinition;
 
 public interface BeanDefinitionRegistry {

@@ -13,7 +13,7 @@ import java.io.InputStream;
  * 默认的XML文档加载器实现
  * 使用DOM4J的SAXReader解析XML文档
  */
-public class DefaultDocumentLoader implements DocumentLoader{
+public class DefaultDocumentLoader implements DocumentLoader {
 
     /**
      * 从输入流加载XML文档

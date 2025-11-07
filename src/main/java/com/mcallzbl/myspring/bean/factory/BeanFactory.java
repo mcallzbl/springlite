@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.bean.factory;
 
+import com.mcallzbl.myspring.bean.BeansException;
+
 /**
  * @author mcallzbl
  * @version 1.0

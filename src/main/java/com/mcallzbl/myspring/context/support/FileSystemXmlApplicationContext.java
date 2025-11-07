@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.context.support;
 
-import com.mcallzbl.myspring.bean.factory.BeansException;
+import com.mcallzbl.myspring.bean.BeansException;
 import com.mcallzbl.myspring.core.io.FileSystemResource;
 import com.mcallzbl.myspring.core.io.Resource;
 
