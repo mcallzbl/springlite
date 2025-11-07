@@ -4,7 +4,6 @@ import com.mcallzbl.myspring.bean.BeansException;
 import com.mcallzbl.myspring.bean.factory.support.BeanDefinitionRegistry;
 import org.dom4j.Element;
 
-import javax.xml.stream.events.Namespace;
 import java.util.HashMap;
 import java.util.Map;
 

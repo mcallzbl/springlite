@@ -84,7 +84,7 @@ public class DefaultBeanDefinitionDocumentReader implements BeanDefinitionDocume
     /**
      * 从根元素开始解析Bean定义
      *
-     * @param root 根元素
+     * @param root     根元素
      * @param registry Bean定义注册表
      * @throws BeansException 如果解析过程中发生错误
      */
