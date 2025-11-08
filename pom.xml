@@ -13,6 +13,7 @@
         <maven.compiler.target>25</maven.compiler.target>
         <junit.version>5.9.2</junit.version>
         <dom4j.version>2.2.0</dom4j.version>
+        <cglib.version>3.3.0</cglib.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -36,6 +37,13 @@
             <groupId>org.dom4j</groupId>
             <artifactId>dom4j</artifactId>
             <version>${dom4j.version}</version>
+        </dependency>
+
+        <!-- CGLIB 用于AOP代理 -->
+        <dependency>
+            <groupId>cglib</groupId>
+            <artifactId>cglib</artifactId>
+            <version>${cglib.version}</version>
         </dependency>
     </dependencies>
 </project>

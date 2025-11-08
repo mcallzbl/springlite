@@ -2,6 +2,7 @@ package com.mcallzbl.myspring.context.support;
 
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.support.DefaultListableBeanFactory;
+import com.mcallzbl.myspring.beans.factory.xml.XmlBeanDefinitionReader;
 import com.mcallzbl.myspring.core.io.Resource;
 
 /**
@@ -23,6 +24,20 @@ public abstract class AbstractXmlApplicationContext extends AbstractRefreshableA
     @Override
     protected void loadBeanDefinitions(DefaultListableBeanFactory beanFactory) throws BeansException {
         // TODO
+        // 创建XmlBeanDefinitionReader
+        XmlBeanDefinitionReader beanDefinitionReader = new XmlBeanDefinitionReader(beanFactory);
+        Resource[] configResources = getConfigResources();
+        if (configResources != null) {
+            // 从资源加载Bean定义
+            beanDefinitionReader.loadBeanDefinitions(configResources);
+        }
+
+        // 获取配置文件位置
+        String[] configLocations = getConfigLocations();
+        if (configLocations != null) {
+            // 从位置加载Bean定义
+            beanDefinitionReader.loadBeanDefinitions(configLocations);
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.mcallzbl.myspring.beans.factory.support;
 
 import com.mcallzbl.myspring.beans.BeansException;
+import com.mcallzbl.myspring.beans.factory.AutowireCapableBeanFactory;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
 
 import java.lang.reflect.Constructor;
@@ -10,7 +11,8 @@ import java.lang.reflect.Constructor;
  * @version 1.0
  * @since 2025/11/3
  */
-public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFactory {
+public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFactory
+        implements AutowireCapableBeanFactory {
 
     @Override
     protected Object createBean(String beanName, BeanDefinition beanDefinition, Object[] args) throws BeansException {
