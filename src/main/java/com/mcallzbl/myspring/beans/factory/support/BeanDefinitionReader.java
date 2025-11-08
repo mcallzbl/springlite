@@ -8,8 +8,8 @@ import com.mcallzbl.myspring.core.io.ResourceLoader;
  * @author mcallzbl
  * @version 1.0
  * @since 2025/11/7
- *
- *
+ * <p>
+ * <p>
  * Bean定义读取器接口
  * 定义从不同来源读取Bean定义的方法
  */

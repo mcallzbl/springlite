@@ -15,7 +15,7 @@ import java.io.InputStream;
  * @author mcallzbl
  * @version 1.0
  * @since 2025/11/7
- *
+ * <p>
  * XML Bean定义读取器
  * 用于从XML文件中读取Bean定义
  */
