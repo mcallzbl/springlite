@@ -1,8 +1,12 @@
 package com.mcallzbl.myspring.beans.factory.support;
 
+import com.mcallzbl.myspring.beans.BeanWrapper;
 import com.mcallzbl.myspring.beans.BeansException;
+import com.mcallzbl.myspring.beans.PropertyValue;
+import com.mcallzbl.myspring.beans.PropertyValues;
 import com.mcallzbl.myspring.beans.factory.AutowireCapableBeanFactory;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
+import com.mcallzbl.myspring.beans.factory.config.BeanReference;
 
 import java.lang.reflect.Constructor;
 
@@ -13,6 +17,26 @@ import java.lang.reflect.Constructor;
  */
 public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFactory
         implements AutowireCapableBeanFactory {
+
+    private InstantiationStrategy instantiationStrategy = new CglibSubclassingInstantiationStrategy();
+
+    /**
+     * 获取实例化策略
+     *
+     * @return 实例化策略
+     */
+    public InstantiationStrategy getInstantiationStrategy() {
+        return this.instantiationStrategy;
+    }
+
+    /**
+     * 设置实例化策略
+     *
+     * @param instantiationStrategy 实例化策略
+     */
+    public void setInstantiationStrategy(InstantiationStrategy instantiationStrategy) {
+        this.instantiationStrategy = instantiationStrategy;
+    }
 
     @Override
     protected Object createBean(String beanName, BeanDefinition beanDefinition, Object[] args) throws BeansException {
@@ -26,7 +50,13 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
                 System.out.println("将Bean[" + beanName + "]提前曝光到三级缓存");
             }
 
-            // TODO 创建Bean包装器  填充Bean属性
+            // 创建Bean包装器
+            BeanWrapper beanWrapper = new BeanWrapper(bean);
+            // 填充Bean属性
+            applyPropertyValues(beanName, bean, beanDefinition, beanWrapper);
+
+            //TODO  执行Bean的初始化方法和BeanPostProcessor的前置和后置处理
+//            bean = initializeBean(beanName, bean, beanDefinition);
 
         } catch (Exception e) {
             throw new BeansException("创建Bean失败: " + beanName, e);
@@ -50,6 +80,38 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
             return declaredConstructors[0].newInstance(args);
         } catch (Exception e) {
             throw new BeansException("没有无参构造函数");
+        }
+    }
+
+    /**
+     * 填充Bean属性
+     *
+     * @param beanName       Bean名称
+     * @param bean           Bean实例
+     * @param beanDefinition Bean定义
+     * @param beanWrapper    Bean包装器
+     */
+    protected void applyPropertyValues(String beanName, Object bean, BeanDefinition beanDefinition, BeanWrapper beanWrapper) {
+        try {
+            PropertyValues propertyValues = beanDefinition.getPropertyValues();
+            if (propertyValues.isEmpty()) {
+                return;
+            }
+
+            for (PropertyValue propertyValue : propertyValues.getPropertyValues()) {
+                String name = propertyValue.getName();
+                Object value = propertyValue.getValue();
+
+                // 处理Bean引用
+                if (value instanceof BeanReference beanReference) {
+                    value = getBean(beanReference.getBeanName());
+                }
+
+                // 使用BeanWrapper设置属性值
+                beanWrapper.setPropertyValue(name, value);
+            }
+        } catch (Exception e) {
+            throw new BeansException("填充Bean属性失败: " + beanName, e);
         }
     }
 

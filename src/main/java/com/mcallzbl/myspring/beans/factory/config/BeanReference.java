@@ -20,8 +20,7 @@ public record BeanReference(String beanName) {
      *
      * @return Bean名称
      */
-    @Override
-    public String beanName() {
+    public String getBeanName() {
         return this.beanName;
     }
 
