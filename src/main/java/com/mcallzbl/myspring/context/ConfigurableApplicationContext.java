@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.context;
 
-import com.mcallzbl.myspring.bean.BeansException;
+import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.core.env.ConfigurableEnvironment;
 
 /**

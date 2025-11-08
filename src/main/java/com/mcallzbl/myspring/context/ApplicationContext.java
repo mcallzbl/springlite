@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.context;
 
-import com.mcallzbl.myspring.bean.factory.ListableBeanFactory;
+import com.mcallzbl.myspring.beans.factory.ListableBeanFactory;
 import com.mcallzbl.myspring.core.env.Environment;
 
 /**

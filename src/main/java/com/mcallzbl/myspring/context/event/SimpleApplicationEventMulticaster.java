@@ -1,6 +1,6 @@
 package com.mcallzbl.myspring.context.event;
 
-import com.mcallzbl.myspring.bean.factory.BeanFactory;
+import com.mcallzbl.myspring.beans.factory.BeanFactory;
 import com.mcallzbl.myspring.context.ApplicationEvent;
 import com.mcallzbl.myspring.context.ApplicationListener;
 

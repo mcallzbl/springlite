@@ -1,8 +1,8 @@
 package com.mcallzbl.myspring.context.support;
 
-import com.mcallzbl.myspring.bean.BeansException;
-import com.mcallzbl.myspring.bean.factory.ConfigurableListableBeanFactory;
-import com.mcallzbl.myspring.bean.factory.support.DefaultListableBeanFactory;
+import com.mcallzbl.myspring.beans.BeansException;
+import com.mcallzbl.myspring.beans.factory.ConfigurableListableBeanFactory;
+import com.mcallzbl.myspring.beans.factory.support.DefaultListableBeanFactory;
 
 /**
  * @author mcallzbl
