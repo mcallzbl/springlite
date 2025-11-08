@@ -3,7 +3,6 @@ package com.mcallzbl.myspring.beans.factory;
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
 import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
-import com.mcallzbl.myspring.beans.factory.config.ConfigurableBeanFactory;
 
 /**
  * @author mcallzbl
