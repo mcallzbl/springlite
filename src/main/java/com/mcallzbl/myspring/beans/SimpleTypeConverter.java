@@ -114,8 +114,7 @@ public class SimpleTypeConverter implements TypeConverter {
     private static Character convertToCharacter(Object value) {
         if (value instanceof Character) {
             return (Character) value;
-        } else if (value instanceof String) {
-            String stringValue = (String) value;
+        } else if (value instanceof String stringValue) {
             if (stringValue.length() == 1) {
                 return stringValue.charAt(0);
             }
@@ -144,8 +143,7 @@ public class SimpleTypeConverter implements TypeConverter {
     private static LocalDate convertToLocalDate(Object value) {
         if (value instanceof LocalDate) {
             return (LocalDate) value;
-        } else if (value instanceof String) {
-            String stringValue = (String) value;
+        } else if (value instanceof String stringValue) {
             try {
                 // 尝试使用ISO格式解析
                 return LocalDate.parse(stringValue);
@@ -170,8 +168,7 @@ public class SimpleTypeConverter implements TypeConverter {
     private static LocalTime convertToLocalTime(Object value) {
         if (value instanceof LocalTime) {
             return (LocalTime) value;
-        } else if (value instanceof String) {
-            String stringValue = (String) value;
+        } else if (value instanceof String stringValue) {
             try {
                 // 尝试使用ISO格式解析
                 return LocalTime.parse(stringValue);
@@ -196,8 +193,7 @@ public class SimpleTypeConverter implements TypeConverter {
     private static LocalDateTime convertToLocalDateTime(Object value) {
         if (value instanceof LocalDateTime) {
             return (LocalDateTime) value;
-        } else if (value instanceof String) {
-            String stringValue = (String) value;
+        } else if (value instanceof String stringValue) {
             try {
                 // 尝试使用ISO格式解析
                 return LocalDateTime.parse(stringValue);
@@ -259,7 +255,7 @@ public class SimpleTypeConverter implements TypeConverter {
         }
 
         // 检查缓存
-        String cacheKey = value.toString() + "_" + requiredType.getName();
+        String cacheKey = value + "_" + requiredType.getName();
         Object cachedValue = convertCache.get(cacheKey);
         if (cachedValue != null) {
             return (T) cachedValue;
@@ -269,8 +265,7 @@ public class SimpleTypeConverter implements TypeConverter {
             Object convertedValue;
 
             // 字符串转换
-            if (value instanceof String) {
-                String stringValue = (String) value;
+            if (value instanceof String stringValue) {
                 convertedValue = convertFromString(stringValue, requiredType);
             }
             // 数字类型之间的转换

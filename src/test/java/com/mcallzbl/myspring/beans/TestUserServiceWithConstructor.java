@@ -1,17 +1,8 @@
 package com.mcallzbl.myspring.beans;
 
-public class TestUserServiceWithConstructor {
-    private final TestUserDao userDao;
-
+public record TestUserServiceWithConstructor(TestUserDao userDao) {
     public TestUserServiceWithConstructor() {
-        this.userDao = null;
+        this(null);
     }
 
-    public TestUserServiceWithConstructor(TestUserDao userDao) {
-        this.userDao = userDao;
-    }
-
-    public TestUserDao getUserDao() {
-        return userDao;
-    }
-} 
+}

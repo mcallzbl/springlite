@@ -180,7 +180,6 @@ public class BeanWrapper {
             try {
                 Method setterMethod = object.getClass().getMethod(setterMethodName, propertyType);
                 setterMethod.invoke(object, convertedValue);
-                return;
             } catch (NoSuchMethodException e) {
                 // 如果没有setter方法，尝试直接设置字段
                 Field field = object.getClass().getDeclaredField(propertyName);

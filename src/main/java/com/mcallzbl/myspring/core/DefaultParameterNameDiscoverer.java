@@ -21,6 +21,9 @@ public class DefaultParameterNameDiscoverer implements ParameterNameDiscoverer {
      */
     @Override
     public String[] getParameterNames(Method method) {
+        if (method == null) {
+            return new String[0];
+        }
         return getParameterNames(method.getParameters());
     }
 
@@ -32,6 +35,9 @@ public class DefaultParameterNameDiscoverer implements ParameterNameDiscoverer {
      */
     @Override
     public String[] getParameterNames(Constructor<?> constructor) {
+        if (constructor == null) {
+            return new String[0];
+        }
         return getParameterNames(constructor.getParameters());
     }
 
