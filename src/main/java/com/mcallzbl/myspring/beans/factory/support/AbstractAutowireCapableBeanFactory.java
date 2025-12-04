@@ -5,10 +5,15 @@ import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.PropertyValue;
 import com.mcallzbl.myspring.beans.PropertyValues;
 import com.mcallzbl.myspring.beans.factory.AutowireCapableBeanFactory;
+import com.mcallzbl.myspring.beans.factory.BeanFactoryAware;
+import com.mcallzbl.myspring.beans.factory.BeanNameAware;
+import com.mcallzbl.myspring.beans.factory.InitializingBean;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
+import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
 import com.mcallzbl.myspring.beans.factory.config.BeanReference;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 
 /**
  * @author mcallzbl
@@ -55,9 +60,8 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
             // 填充Bean属性
             applyPropertyValues(beanName, bean, beanDefinition, beanWrapper);
 
-            //TODO  执行Bean的初始化方法和BeanPostProcessor的前置和后置处理
-//            bean = initializeBean(beanName, bean, beanDefinition);
-
+            // 执行Bean的初始化方法和BeanPostProcessor的前置和后置处理
+            bean = initializeBean(beanName, bean, beanDefinition);
         } catch (Exception e) {
             throw new BeansException("创建Bean失败: " + beanName, e);
         }
@@ -75,12 +79,14 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
         System.out.println("创建Bean实例: " + beanName + ", 构造参数: " + (args != null ? args.length : 0));
 
         Constructor<?>[] declaredConstructors = beanDefinition.getBeanClass().getDeclaredConstructors();
-        // TODO 暂时 无参构造
-        try {
-            return declaredConstructors[0].newInstance(args);
-        } catch (Exception e) {
-            throw new BeansException("没有无参构造函数");
-        }
+        // 创建构造函数解析器
+        ConstructorResolver constructorResolver = new ConstructorResolver(this);
+// 解析构造函数和参数
+        ConstructorResolver.BeanInstantiationContext instantiationContext = constructorResolver.autowireConstructor(
+                beanName, beanDefinition, declaredConstructors, args);
+        // 使用实例化策略创建Bean实例
+        return getInstantiationStrategy().instantiate(
+                beanDefinition, beanName, instantiationContext.constructor(), instantiationContext.args());
     }
 
     /**
@@ -116,6 +122,73 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
     }
 
     /**
+     * 初始化Bean
+     *
+     * @param beanName       Bean名称
+     * @param bean           Bean实例
+     * @param beanDefinition Bean定义
+     * @return 初始化后的Bean实例
+     */
+    private Object initializeBean(String beanName, Object bean, BeanDefinition beanDefinition) {
+        // 0. 处理Aware接口
+        if (bean instanceof BeanNameAware) {
+            ((BeanNameAware) bean).setBeanName(beanName);
+        }
+
+        if (bean instanceof BeanFactoryAware) {
+            ((BeanFactoryAware) bean).setBeanFactory(this);
+        }
+
+        // 1. 执行BeanPostProcessor的前置处理
+        Object wrappedBean = applyBeanPostProcessorsBeforeInitialization(bean, beanName);
+
+        // 2. 执行初始化方法
+        try {
+            invokeInitMethods(beanName, wrappedBean, beanDefinition);
+        } catch (Exception e) {
+            throw new BeansException("执行Bean初始化方法失败: " + beanName, e);
+        }
+
+        // 3. 执行BeanPostProcessor的后置处理
+        wrappedBean = applyBeanPostProcessorsAfterInitialization(wrappedBean, beanName);
+
+        return wrappedBean;
+    }
+
+    /**
+     * 执行Bean的初始化方法
+     *
+     * @param beanName       Bean名称
+     * @param bean           Bean实例
+     * @param beanDefinition Bean定义
+     * @throws Exception 初始化过程中可能抛出的异常
+     */
+    private void invokeInitMethods(
+            String beanName, Object bean,
+            BeanDefinition beanDefinition
+    ) throws Exception {
+        // 1. 如果Bean实现了InitializingBean接口，则调用其afterPropertiesSet方法
+        if (bean instanceof InitializingBean) {
+            ((InitializingBean) bean).afterPropertiesSet();
+            System.out.println("执行Bean[" + beanName + "]的InitializingBean接口的afterPropertiesSet方法");
+        }
+
+        // 2. 如果Bean定义了初始化方法，则执行
+        String initMethodName = beanDefinition.getInitMethodName();
+        if (initMethodName != null && !initMethodName.isEmpty() &&
+                !(bean instanceof InitializingBean && "afterPropertiesSet".equals(initMethodName))) {
+            try {
+                // 通过反射执行初始化方法
+                Method initMethod = bean.getClass().getMethod(initMethodName);
+                initMethod.invoke(bean);
+                System.out.println("执行Bean[" + beanName + "]的自定义初始化方法：" + initMethodName);
+            } catch (NoSuchMethodException e) {
+                throw new BeansException("找不到Bean[" + beanName + "]的初始化方法：" + initMethodName, e);
+            }
+        }
+    }
+
+    /**
      * 获取早期Bean引用，用于解决循环依赖
      * 主要用于AOP场景，普通Bean直接返回原始对象，AOP则返回代理对象
      *
@@ -135,6 +208,7 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
     protected void registerDisposableBeanIfNecessary(String beanName, Object bean, BeanDefinition beanDefinition) {
 
         if (!beanDefinition.isSingleton()) {
+            return;
         }
 
         // TODO
@@ -150,13 +224,13 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
     @Override
     public Object applyBeanPostProcessorsBeforeInitialization(Object existingBean, String beanName) throws BeansException {
         Object result = existingBean;
-//    TODO     for (BeanPostProcessor processor : getBeanPostProcessors()) {
-//            Object current = processor.postProcessBeforeInitialization(result, beanName);
-//            if (current == null) {
-//                return result;
-//            }
-//            result = current;
-//        }
+        for (BeanPostProcessor processor : getBeanPostProcessors()) {
+            Object current = processor.postProcessBeforeInitialization(result, beanName);
+            if (current == null) {
+                return result;
+            }
+            result = current;
+        }
         return result;
     }
 
@@ -170,13 +244,13 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
     @Override
     public Object applyBeanPostProcessorsAfterInitialization(Object existingBean, String beanName) throws BeansException {
         Object result = existingBean;
-//      TODO  for (BeanPostProcessor processor : getBeanPostProcessors()) {
-//            Object current = processor.postProcessAfterInitialization(result, beanName);
-//            if (current == null) {
-//                return result;
-//            }
-//            result = current;
-//        }
+        for (BeanPostProcessor processor : getBeanPostProcessors()) {
+            Object current = processor.postProcessAfterInitialization(result, beanName);
+            if (current == null) {
+                return result;
+            }
+            result = current;
+        }
         return result;
     }
 }
