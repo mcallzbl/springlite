@@ -57,6 +57,11 @@ public abstract class AbstractResource implements Resource {
         return false;
     }
 
+    @Override
+    public Resource createRelative(String relativePath) throws IOException {
+        throw new FileNotFoundException("Cannot create a relative resource for " + getDescription());
+    }
+
     /**
      * 此实现抛出 FileNotFoundException，假设该资源无法解析为 URL。
      */

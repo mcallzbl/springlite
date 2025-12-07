@@ -63,6 +63,11 @@ public class StringUtils {
     private static final String CURRENT_PATH = ".";
 
     /**
+     * 文件夹分隔符字符
+     */
+    private static final char FOLDER_SEPARATOR_CHAR = '/';
+
+    /**
      * 检查字符串是否有长度（不为null且不为空）
      *
      * @param str 要检查的字符串
@@ -342,4 +347,31 @@ public class StringUtils {
         return sb.toString();
     }
 
+    /**
+     * 应用相对路径到给定路径
+     * 将相对路径应用到指定路径上，生成新的路径
+     *
+     * <p>该方法会：
+     * <ul>
+     *   <li>找到原路径中最后一个分隔符的位置</li>
+     *   <li>截取到该位置的路径部分</li>
+     *   <li>根据相对路径是否以分隔符开头来决定连接方式</li>
+     * </ul>
+     *
+     * @param path         原始路径
+     * @param relativePath 要应用的相对路径
+     * @return 应用相对路径后的新路径
+     */
+    public static String applyRelativePath(String path, String relativePath) {
+        int separatorIndex = path.lastIndexOf(FOLDER_SEPARATOR_CHAR);
+        if (separatorIndex != -1) {
+            String newPath = path.substring(0, separatorIndex);
+            if (!relativePath.startsWith(FOLDER_SEPARATOR)) {
+                newPath += FOLDER_SEPARATOR_CHAR;
+            }
+            return newPath + relativePath;
+        } else {
+            return relativePath;
+        }
+    }
 }

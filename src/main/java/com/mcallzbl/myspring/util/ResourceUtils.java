@@ -100,4 +100,21 @@ public class ResourceUtils {
             return new URL(location);
         }
     }
+
+    /**
+     * 根据根URL和相对路径创建相对URL
+     * 处理文件名中的特殊字符，确保URL构建的正确性
+     *
+     * @param root         根URL对象
+     * @param relativePath 相对路径字符串
+     * @return 构建后的相对URL对象
+     * @throws MalformedURLException 如果URL格式无效
+     */
+    public static URL toRelativeURL(URL root, String relativePath) throws MalformedURLException {
+        // #符号可能出现在文件名中，需要编码以防止java.net.URL将其视为片段标识符
+        relativePath = StringUtils.replace(relativePath, "#", "%23");
+
+        // 保留原始URL实例，可能包含自定义的URLStreamHandler
+        return new URL(root, StringUtils.cleanPath(StringUtils.applyRelativePath(root.toString(), relativePath)));
+    }
 }

@@ -166,4 +166,80 @@ class StringUtilsTest {
         assertEquals("/../", StringUtils.cleanPath("/../"));
         assertEquals("/", StringUtils.cleanPath("/./"));
     }
+
+    @Test
+    @DisplayName("测试applyRelativePath方法 - 基本场景")
+    void testApplyRelativePathBasicScenarios() {
+        // 正常路径拼接
+        assertEquals("/test/path/file.txt",
+                StringUtils.applyRelativePath("/test/dir", "path/file.txt"));
+
+        // 单级路径
+        assertEquals("/test/file.txt",
+                StringUtils.applyRelativePath("/test/dir", "file.txt"));
+
+        // 空相对路径
+        assertEquals("",
+                StringUtils.applyRelativePath("/test", ""));
+    }
+
+    @Test
+    @DisplayName("测试applyRelativePath方法 - 分隔符处理")
+    void testApplyRelativePathSeparatorHandling() {
+        // 相对路径以分隔符开头
+        assertEquals("/test/path/file.txt",
+                StringUtils.applyRelativePath("/test/dir", "/path/file.txt"));
+
+        // 相对路径不以分隔符开头
+        assertEquals("/test/dir/path/file.txt",
+                StringUtils.applyRelativePath("/test/dir/", "path/file.txt"));
+
+        // 根路径情况
+        assertEquals("/file.txt",
+                StringUtils.applyRelativePath("/", "file.txt"));
+    }
+
+    @Test
+    @DisplayName("测试applyRelativePath方法 - 无分隔符情况")
+    void testApplyRelativePathWithoutSeparator() {
+        // 原路径没有分隔符
+        assertEquals("relative.txt",
+                StringUtils.applyRelativePath("filename", "relative.txt"));
+
+        // 原路径为空
+        assertEquals("relative.txt",
+                StringUtils.applyRelativePath("", "relative.txt"));
+    }
+
+    @Test
+    @DisplayName("测试applyRelativePath方法 - 复杂场景")
+    void testApplyRelativePathComplexScenarios() {
+        // 多级路径
+        assertEquals("/a/b/c/d.txt",
+                StringUtils.applyRelativePath("/a/b/c/file.txt", "d.txt"));
+
+        // URL风格路径
+        assertEquals("http://example.com/path/file.txt",
+                StringUtils.applyRelativePath("http://example.com/dir", "path/file.txt"));
+
+        // Windows风格路径（虽然方法使用/，但可以处理Windows路径字符串）
+        assertEquals("C:/test/path/file.txt",
+                StringUtils.applyRelativePath("C:/test/dir", "path/file.txt"));
+    }
+
+    @Test
+    @DisplayName("测试applyRelativePath方法 - 边界情况")
+    void testApplyRelativePathEdgeCases() {
+        // 相对路径只有分隔符
+        assertEquals("/",
+                StringUtils.applyRelativePath("/test", "/"));
+
+        // 原路径以分隔符结尾
+        assertEquals("/test/path/file.txt",
+                StringUtils.applyRelativePath("/test/", "path/file.txt"));
+
+        // 相对路径包含多个分隔符
+        assertEquals("/test/a/b/c/file.txt",
+                StringUtils.applyRelativePath("/test/dir", "a/b/c/file.txt"));
+    }
 }

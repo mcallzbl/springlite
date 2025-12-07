@@ -1,6 +1,7 @@
 package com.mcallzbl.myspring.core.io;
 
 import com.mcallzbl.myspring.util.ClassUtils;
+import com.mcallzbl.myspring.util.ResourceUtils;
 import org.jspecify.annotations.Nullable;
 
 import java.net.MalformedURLException;
@@ -54,12 +55,15 @@ public class DefaultResourceLoader implements ResourceLoader {
             // 加载classpath资源
             return new ClassPathResource(location.substring(CLASSPATH_URL_PREFIX.length()), getClassLoader());
         }
-        // TODO 结构和替换URL 目前只支持UrlResource
+        // TODO  目前只支持UrlResource和类路径
         try {
-            URL url = new URL(location);
-            return new UrlResource(url);
+            // Try to parse the location as a URL...
+            URL url = ResourceUtils.toURL(location);
+            return (ResourceUtils.isFileURL(url) ? new FileUrlResource(url) : new UrlResource(url));
         } catch (MalformedURLException ex) {
-            return new FileSystemResource(location);
+            // No URL -> resolve as resource path.
+//            return getResourceByPath(location);
+            return null;
         }
 
     }

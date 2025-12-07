@@ -1,8 +1,11 @@
 package com.mcallzbl.myspring.core.io;
 
+import com.mcallzbl.myspring.util.ResourceUtils;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.Objects;
@@ -69,5 +72,17 @@ public class UrlResource extends AbstractFileResolvingResource {
     @Override
     public int hashCode() {
         return Objects.hash(url);
+    }
+
+    protected URL createRelativeURL(String relativePath) throws MalformedURLException {
+        if (relativePath.startsWith("/")) {
+            relativePath = relativePath.substring(1);
+        }
+        return ResourceUtils.toRelativeURL(this.url, relativePath);
+    }
+
+    @Override
+    public Resource createRelative(String relativePath) throws MalformedURLException {
+        return new UrlResource(createRelativeURL(relativePath));
     }
 }

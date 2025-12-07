@@ -78,4 +78,6 @@ public interface Resource extends InputStreamSource {
      * @throws IOException 如果资源无法解析为URI，即资源不可用作为描述符时抛出
      */
     URI getURI() throws IOException;
+
+    Resource createRelative(String relativePath) throws IOException;
 }
