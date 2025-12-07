@@ -1,0 +1,17 @@
+package com.mcallzbl.myspring.util;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * @author mcallzbl
+ * @version 1.0
+ * @since 2025/12/7
+ */
+public abstract class Assert {
+
+    public static void notNull(@Nullable Object object, String message) {
+        if (object == null) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+}
