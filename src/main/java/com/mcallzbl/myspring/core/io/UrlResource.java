@@ -14,7 +14,7 @@ import java.util.Objects;
  * URL资源实现类
  * 支持访问各种URL协议的资源，如http, https, ftp, file等
  */
-public class UrlResource implements Resource {
+public class UrlResource extends AbstractFileResolvingResource {
     private final URL url;
 
     public UrlResource(URL url) {
@@ -24,45 +24,23 @@ public class UrlResource implements Resource {
         this.url = url;
     }
 
-    public UrlResource(String url) throws IOException {
-        if (url == null) {
-            throw new IllegalArgumentException("url不能为空");
-        }
-        // TODO
-        this.url = new URL(url);
-    }
-
-    @Override
-    public boolean exists() {
-        try {
-            URLConnection conn = url.openConnection();
-            if (conn instanceof HttpURLConnection httpConn) {
-                httpConn.setRequestMethod("HEAD");
-                int code = httpConn.getResponseCode();
-                return (code >= 200 && code < 300);
-            }
-            try (InputStream _ = conn.getInputStream()) {
-                return true;
-            }
-        } catch (IOException ex) {
-            return false;
-        }
-    }
-
-    @Override
-    public boolean isReadable() {
-        // TODO
-        return true;
-    }
-
+    /**
+     * 通过打开URL连接获取输入流
+     * 如果发生IO异常，会自动关闭HTTP连接（如果适用）
+     *
+     * @return URL资源的输入流
+     * @throws IOException 如果打开流时发生错误
+     */
     @Override
     public InputStream getInputStream() throws IOException {
-        URLConnection conn = url.openConnection();
+        URLConnection con = this.url.openConnection();
+        customizeConnection(con);
         try {
-            return conn.getInputStream();
+            return con.getInputStream();
         } catch (IOException ex) {
-            if (conn instanceof HttpURLConnection httpConn) {
-                httpConn.disconnect();
+            // 关闭HTTP连接（如果适用）
+            if (con instanceof HttpURLConnection httpCon) {
+                httpCon.disconnect();
             }
             throw ex;
         }
@@ -73,6 +51,7 @@ public class UrlResource implements Resource {
         return "URL资源 [" + url + "]";
     }
 
+    @Override
     public URL getURL() {
         return url;
     }

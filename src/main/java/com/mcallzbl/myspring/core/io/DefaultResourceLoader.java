@@ -1,6 +1,7 @@
 package com.mcallzbl.myspring.core.io;
 
 import com.mcallzbl.myspring.util.ClassUtils;
+import org.jspecify.annotations.Nullable;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -41,7 +42,7 @@ public class DefaultResourceLoader implements ResourceLoader {
     }
 
     @Override
-    public ClassLoader getClassLoader() {
+    public @Nullable ClassLoader getClassLoader() {
         return (this.classLoader != null ? this.classLoader : ClassUtils.getDefaultClassLoader());
     }
 }

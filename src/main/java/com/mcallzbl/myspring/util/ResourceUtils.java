@@ -1,8 +1,6 @@
 package com.mcallzbl.myspring.util;
 
-import java.net.JarURLConnection;
-import java.net.URL;
-import java.net.URLConnection;
+import java.net.*;
 
 /**
  * 资源工具类
@@ -56,5 +54,29 @@ public class ResourceUtils {
         if (!(con instanceof JarURLConnection)) {
             con.setUseCaches(false);
         }
+    }
+
+    /**
+     * 将URL转换为URI
+     * 自动处理URL到字符串的转换
+     *
+     * @param url 要转换的URL对象
+     * @return 转换后的URI对象
+     * @throws URISyntaxException 如果URL语法无效
+     */
+    public static URI toURI(URL url) throws URISyntaxException {
+        return toURI(url.toString());
+    }
+
+    /**
+     * 将位置字符串转换为URI
+     * 自动处理空格字符，将其转换为URL编码格式(%20)
+     *
+     * @param location 位置字符串
+     * @return 转换后的URI对象
+     * @throws URISyntaxException 如果位置字符串语法无效
+     */
+    public static URI toURI(String location) throws URISyntaxException {
+        return new URI(StringUtils.replace(location, " ", "%20"));
     }
 }

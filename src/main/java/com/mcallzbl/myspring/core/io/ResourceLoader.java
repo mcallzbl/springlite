@@ -1,5 +1,8 @@
 package com.mcallzbl.myspring.core.io;
 
+import com.mcallzbl.myspring.util.ResourceUtils;
+import org.jspecify.annotations.Nullable;
+
 /**
  * @author mcallzbl
  * @version 1.0
@@ -10,22 +13,7 @@ public interface ResourceLoader {
     /**
      * Classpath URL前缀
      */
-    String CLASSPATH_URL_PREFIX = "classpath:";
-
-    /**
-     * 文件系统URL前缀
-     */
-    String FILE_URL_PREFIX = "file:";
-
-    /**
-     * HTTP URL前缀
-     */
-    String HTTP_URL_PREFIX = "http:";
-
-    /**
-     * HTTPS URL前缀
-     */
-    String HTTPS_URL_PREFIX = "https:";
+    String CLASSPATH_URL_PREFIX = ResourceUtils.CLASSPATH_URL_PREFIX;
 
     /**
      * 获取资源
@@ -40,5 +28,5 @@ public interface ResourceLoader {
      *
      * @return 类加载器
      */
-    ClassLoader getClassLoader();
+    @Nullable ClassLoader getClassLoader();
 }
