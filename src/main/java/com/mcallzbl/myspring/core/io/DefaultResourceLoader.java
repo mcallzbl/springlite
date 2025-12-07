@@ -32,17 +32,20 @@ public class DefaultResourceLoader implements ResourceLoader {
             // 加载classpath资源
             return new ClassPathResource(location.substring(CLASSPATH_URL_PREFIX.length()), getClassLoader());
         }
-        // TODO 结构和替换URL
+        // TODO 结构和替换URL 目前只支持UrlResource
         try {
             URL url = new URL(location);
             return new UrlResource(url);
         } catch (MalformedURLException ex) {
             return new FileSystemResource(location);
         }
+
     }
 
     @Override
     public @Nullable ClassLoader getClassLoader() {
         return (this.classLoader != null ? this.classLoader : ClassUtils.getDefaultClassLoader());
     }
+
+
 }

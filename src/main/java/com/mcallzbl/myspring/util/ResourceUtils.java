@@ -79,4 +79,25 @@ public class ResourceUtils {
     public static URI toURI(String location) throws URISyntaxException {
         return new URI(StringUtils.replace(location, " ", "%20"));
     }
+
+    /**
+     * 将位置字符串转换为URL
+     * 优先使用URI构造然后转换为URL的方式
+     * 如果URI转换失败，则回退到已弃用的URL构造函数
+     *
+     * @param location 位置字符串
+     * @return 转换后的URL对象
+     * @throws MalformedURLException 如果位置字符串格式无效
+     */
+    @SuppressWarnings("deprecation")  // 在JDK 20中（URL构造函数已弃用）
+    public static URL toURL(String location) throws MalformedURLException {
+        try {
+            // 优先使用URI构造然后转换为URL的方式
+            return toURI(StringUtils.cleanPath(location)).toURL();
+        } catch (URISyntaxException | IllegalArgumentException ex) {
+            // 宽松地回退到已弃用的URL构造函数，
+            // 例如对于包含百分号的已解码位置字符串
+            return new URL(location);
+        }
+    }
 }
