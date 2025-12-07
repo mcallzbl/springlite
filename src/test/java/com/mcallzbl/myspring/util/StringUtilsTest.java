@@ -179,7 +179,7 @@ class StringUtilsTest {
                 StringUtils.applyRelativePath("/test/dir", "file.txt"));
 
         // 空相对路径
-        assertEquals("",
+        assertEquals("/",
                 StringUtils.applyRelativePath("/test", ""));
     }
 

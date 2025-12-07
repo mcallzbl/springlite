@@ -57,11 +57,9 @@ public class DefaultResourceLoader implements ResourceLoader {
         }
         // TODO  目前只支持UrlResource和类路径
         try {
-            // Try to parse the location as a URL...
             URL url = ResourceUtils.toURL(location);
             return (ResourceUtils.isFileURL(url) ? new FileUrlResource(url) : new UrlResource(url));
         } catch (MalformedURLException ex) {
-            // No URL -> resolve as resource path.
 //            return getResourceByPath(location);
             return null;
         }
@@ -72,6 +70,4 @@ public class DefaultResourceLoader implements ResourceLoader {
     public @Nullable ClassLoader getClassLoader() {
         return (this.classLoader != null ? this.classLoader : ClassUtils.getDefaultClassLoader());
     }
-
-
 }

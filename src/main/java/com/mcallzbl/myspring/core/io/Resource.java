@@ -79,5 +79,12 @@ public interface Resource extends InputStreamSource {
      */
     URI getURI() throws IOException;
 
+    /**
+     * 创建相对于当前资源的资源
+     *
+     * @param relativePath 相对路径
+     * @return 新的资源对象
+     * @throws IOException 如果创建相对资源失败
+     */
     Resource createRelative(String relativePath) throws IOException;
 }
