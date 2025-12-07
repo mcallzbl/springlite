@@ -4,10 +4,7 @@ import com.mcallzbl.myspring.beans.BeanWrapper;
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.PropertyValue;
 import com.mcallzbl.myspring.beans.PropertyValues;
-import com.mcallzbl.myspring.beans.factory.AutowireCapableBeanFactory;
-import com.mcallzbl.myspring.beans.factory.BeanFactoryAware;
-import com.mcallzbl.myspring.beans.factory.BeanNameAware;
-import com.mcallzbl.myspring.beans.factory.InitializingBean;
+import com.mcallzbl.myspring.beans.factory.*;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
 import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
 import com.mcallzbl.myspring.beans.factory.config.BeanReference;
@@ -210,8 +207,11 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
         if (!beanDefinition.isSingleton()) {
             return;
         }
-
-        // TODO
+        if (bean instanceof DisposableBean ||
+                (beanDefinition.getDestroyMethodName() != null && !beanDefinition.getDestroyMethodName().isEmpty())) {
+            // 创建DisposableBeanAdapter并注册
+            registerDisposableBean(beanName, new DisposableBeanAdapter(bean, beanName, beanDefinition.getDestroyMethodName()));
+        }
     }
 
     /**

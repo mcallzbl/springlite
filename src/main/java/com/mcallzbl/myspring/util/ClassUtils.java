@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.util;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * @author mcallzbl
  * @version 1.0
@@ -10,7 +12,7 @@ public class ClassUtils {
     /**
      * 获取默认的类加载器
      */
-    public static ClassLoader getDefaultClassLoader() {
+    public static @Nullable ClassLoader getDefaultClassLoader() {
         ClassLoader cl = null;
         try {
             cl = Thread.currentThread().getContextClassLoader();
