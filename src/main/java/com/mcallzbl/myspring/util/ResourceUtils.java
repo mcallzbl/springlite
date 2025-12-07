@@ -1,6 +1,8 @@
 package com.mcallzbl.myspring.util;
 
+import java.net.JarURLConnection;
 import java.net.URL;
+import java.net.URLConnection;
 
 /**
  * 资源工具类
@@ -42,5 +44,17 @@ public class ResourceUtils {
         String protocol = url.getProtocol();
         return (URL_PROTOCOL_FILE.equals(protocol) || URL_PROTOCOL_VFSFILE.equals(protocol) ||
                 URL_PROTOCOL_VFS.equals(protocol));
+    }
+
+    /**
+     * 根据需要设置URL连接的缓存策略
+     * 对于非JAR连接，禁用缓存以避免潜在的文件锁定问题
+     *
+     * @param con URL连接对象
+     */
+    public static void useCachesIfNecessary(URLConnection con) {
+        if (!(con instanceof JarURLConnection)) {
+            con.setUseCaches(false);
+        }
     }
 }
