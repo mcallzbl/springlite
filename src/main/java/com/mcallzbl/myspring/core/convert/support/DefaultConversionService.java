@@ -31,6 +31,7 @@ public class DefaultConversionService extends GenericConversionService {
     }
 
     public static void addDefaultConverters(ConverterRegistry converterRegistry) {
+        // TODO 暂时支持字符串转布尔值或者数字
         converterRegistry.addConverter(new StringToBooleanConverter());
         converterRegistry.addConverterFactory(new StringToNumberConverterFactory());
     }
