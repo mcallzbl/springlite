@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.core.convert;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * @author mcallzbl
  * @version 1.0
@@ -15,7 +17,7 @@ public interface ConversionService {
      * @param targetType 目标类型
      * @return 如果可以转换则返回true
      */
-    boolean canConvert(Class<?> sourceType, Class<?> targetType);
+    boolean canConvert(@Nullable Class<?> sourceType, Class<?> targetType);
 
     /**
      * 将源对象转换为目标类型
@@ -26,5 +28,5 @@ public interface ConversionService {
      * @return 转换后的目标类型对象
      * @throws ConversionException 如果转换失败
      */
-    <T> T convert(Object source, Class<T> targetType);
+    <T> @Nullable T convert(@Nullable Object source, Class<T> targetType);
 }
