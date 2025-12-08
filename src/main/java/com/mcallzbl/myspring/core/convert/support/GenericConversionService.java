@@ -295,7 +295,7 @@ public class GenericConversionService implements ConfigurableConversionService {
         @Override
         public boolean matches(Class<?> sourceType, Class<?> targetType) {
             // 检查targetType是否是targetType的子类
-            return this.sourceType.isAssignableFrom(sourceType) && targetType.isAssignableFrom(this.targetType);
+            return this.sourceType.isAssignableFrom(sourceType) && this.targetType.isAssignableFrom(targetType);
         }
 
         @Override

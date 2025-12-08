@@ -109,7 +109,10 @@ class GenericConversionServiceTest {
         conversionService.addConverter(new StringToIntegerConverter());
 
         assertTrue(conversionService.canConvert(String.class, Integer.class));
-        assertTrue(conversionService.canConvert(String.class, Number.class));
+
+        // 注意：只添加了 String -> Integer 转换器，不应该支持 String -> Number
+        // 如果需要 String -> Number 转换，应该单独添加相应的转换器或 ConverterFactory
+        assertFalse(conversionService.canConvert(String.class, Number.class));
     }
 
     /**

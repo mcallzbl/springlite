@@ -77,6 +77,10 @@ public class StringUtils {
         return (str != null && !str.isEmpty());
     }
 
+    public static boolean hasLength(@Nullable CharSequence str) {
+        return (str != null && !str.isEmpty());  // as of JDK 15
+    }
+
     /**
      * 清理路径，规范化路径格式
      *
@@ -373,5 +377,29 @@ public class StringUtils {
         } else {
             return relativePath;
         }
+    }
+
+    public static String trimAllWhitespace(String str) {
+        if (!hasLength(str)) {
+            return str;
+        }
+
+        return trimAllWhitespace((CharSequence) str).toString();
+    }
+
+    public static CharSequence trimAllWhitespace(CharSequence str) {
+        if (!hasLength(str)) {
+            return str;
+        }
+
+        int len = str.length();
+        StringBuilder sb = new StringBuilder(str.length());
+        for (int i = 0; i < len; i++) {
+            char c = str.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                sb.append(c);
+            }
+        }
+        return sb;
     }
 }

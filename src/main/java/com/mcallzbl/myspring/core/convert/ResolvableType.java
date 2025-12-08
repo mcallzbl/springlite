@@ -16,10 +16,12 @@ public class ResolvableType {
 
     private final Type type;
     private final Class<?> resolvedType;
+    private final ResolvableType[] generics;
 
     private ResolvableType(Type type) {
         this.type = type;
         this.resolvedType = resolveType(type);
+        this.generics = resolveGenerics(type);
     }
 
     public static ResolvableType forType(Type type) {
@@ -28,6 +30,36 @@ public class ResolvableType {
 
     public static ResolvableType forClass(Class<?> clazz) {
         return new ResolvableType(clazz);
+    }
+
+    public static ResolvableType forGenericInterface(Class<?> implClass, Class<?> interfaceType) {
+        // 首先检查直接实现的接口
+        Type[] interfaces = implClass.getGenericInterfaces();
+        for (Type iface : interfaces) {
+            if (iface instanceof ParameterizedType parameterizedType) {
+                Type rawType = parameterizedType.getRawType();
+                if (rawType instanceof Class && interfaceType.isAssignableFrom((Class<?>) rawType)) {
+                    return forType(parameterizedType);
+                }
+            } else if (iface instanceof Class && interfaceType.isAssignableFrom((Class<?>) iface)) {
+                return forType(iface);
+            }
+        }
+
+        // 如果没找到，检查父类
+        Class<?> superClass = implClass.getSuperclass();
+        while (superClass != null && superClass != Object.class) {
+            Type genericSuperclass = implClass.getGenericSuperclass();
+            if (genericSuperclass instanceof ParameterizedType parameterizedType) {
+                Type rawType = parameterizedType.getRawType();
+                if (rawType instanceof Class && interfaceType.isAssignableFrom((Class<?>) rawType)) {
+                    return forType(parameterizedType);
+                }
+            }
+            superClass = superClass.getSuperclass();
+        }
+
+        return forClass(interfaceType);
     }
 
     public Class<?> getResolvedType() {
@@ -50,15 +82,7 @@ public class ResolvableType {
     }
 
     public ResolvableType[] getGenerics() {
-        if (type instanceof ParameterizedType parameterizedType) {
-            Type[] typeArguments = parameterizedType.getActualTypeArguments();
-            ResolvableType[] generics = new ResolvableType[typeArguments.length];
-            for (int i = 0; i < typeArguments.length; i++) {
-                generics[i] = forType(typeArguments[i]);
-            }
-            return generics;
-        }
-        return new ResolvableType[0];
+        return generics;
     }
 
     public ResolvableType as(Class<?> targetType) {
@@ -66,8 +90,9 @@ public class ResolvableType {
             return this;
         }
 
-        if (targetType.isAssignableFrom(resolvedType)) {
-            return forClass(targetType);
+        // 如果目标类型是接口，查找该接口的泛型实现
+        if (targetType.isInterface()) {
+            return forGenericInterface(resolvedType, targetType);
         }
 
         return this;
@@ -105,6 +130,19 @@ public class ResolvableType {
     public String getTypeName() {
         return type != null ? type.getTypeName() :
                 (resolvedType != null ? resolvedType.getName() : "null");
+    }
+
+    private ResolvableType[] resolveGenerics(Type type) {
+        if (type instanceof ParameterizedType) {
+            ParameterizedType parameterizedType = (ParameterizedType) type;
+            Type[] typeArguments = parameterizedType.getActualTypeArguments();
+            ResolvableType[] generics = new ResolvableType[typeArguments.length];
+            for (int i = 0; i < typeArguments.length; i++) {
+                generics[i] = forType(typeArguments[i]);
+            }
+            return generics;
+        }
+        return new ResolvableType[0];
     }
 
     private Class<?> resolveType(Type type) {
