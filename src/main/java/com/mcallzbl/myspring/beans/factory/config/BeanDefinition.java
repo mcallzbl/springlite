@@ -1,6 +1,7 @@
 package com.mcallzbl.myspring.beans.factory.config;
 
 import com.mcallzbl.myspring.beans.PropertyValues;
+import com.mcallzbl.myspring.beans.factory.ConfigurableBeanFactory;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -15,8 +16,8 @@ public class BeanDefinition {
     /**
      * 默认作用域
      */
-    public static String SCOPE_SINGLETON = "singleton";
-    public static String SCOPE_PROTOTYPE = "prototype";
+    public static String SCOPE_SINGLETON = ConfigurableBeanFactory.SCOPE_SINGLETON;
+    public static String SCOPE_PROTOTYPE = ConfigurableBeanFactory.SCOPE_PROTOTYPE;
 
     // 自定义属性容器
     private final Map<String, Object> attributes = new HashMap<>();

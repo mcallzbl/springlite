@@ -40,4 +40,9 @@ public class ClassUtils {
         }
         return cl;
     }
+
+    public static String getQualifiedName(Class<?> clazz) {
+        Assert.notNull(clazz, "Class 不能为空");
+        return clazz.getTypeName();
+    }
 }

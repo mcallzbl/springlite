@@ -2,22 +2,31 @@ package com.mcallzbl.myspring.beans.factory.support;
 
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.BeanFactory;
+import com.mcallzbl.myspring.beans.factory.BeanNotOfRequiredTypeException;
+import com.mcallzbl.myspring.beans.factory.ConfigurableBeanFactory;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
 import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
+import com.mcallzbl.myspring.util.Assert;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * @author mcallzbl
  * @version 1.0
  * @since 2025/11/3
  */
-public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry implements BeanFactory {
+public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry implements ConfigurableBeanFactory {
+
+    protected final Logger log = LoggerFactory.getLogger(getClass());
     /**
      * BeanPostProcessor列表
      */
-    private final List<BeanPostProcessor> beanPostProcessors = new ArrayList<>();
+    private final List<BeanPostProcessor> beanPostProcessors = new CopyOnWriteArrayList<>();
+    private @Nullable BeanFactory parentBeanFactory;
 
     /**
      * 添加BeanPostProcessor
@@ -25,9 +34,11 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
      * @param beanPostProcessor BeanPostProcessor
      */
     public void addBeanPostProcessor(BeanPostProcessor beanPostProcessor) {
-        // 避免重复添加  TODO优化
-        this.beanPostProcessors.remove(beanPostProcessor);
-        this.beanPostProcessors.add(beanPostProcessor);
+        Assert.notNull(beanPostProcessor, "BeanPostProcessor 必须不能为空");
+        synchronized (this.beanPostProcessors) {
+            this.beanPostProcessors.remove(beanPostProcessor);
+            this.beanPostProcessors.add(beanPostProcessor);
+        }
     }
 
     /**
@@ -49,51 +60,64 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
         return doGetBean(name, requiredType, null);
     }
 
+    // TODO 原版没有
     @Override
     public <T> T getBean(Class<T> requiredType) throws BeansException {
         return getBean(requiredType.getName(), requiredType);
     }
 
     @Override
-    public Object getBean(String name, Object... args) throws BeansException {
+    public Object getBean(String name, @Nullable Object @Nullable ... args) throws BeansException {
         return doGetBean(name, null, args);
     }
 
     @Override
     public boolean containsBean(String name) {
-        return containsSingleton(name) || containsBeanDefinition(name);
+        if (containsSingleton(name) || containsBeanDefinition(name)) {
+            return true;
+        }
+        BeanFactory parentBeanFactory = getParentBeanFactory();
+        return (parentBeanFactory != null) && parentBeanFactory.containsBean(name);
     }
 
-    protected <T> T doGetBean(String name, Class<T> requiredType, Object[] args) throws BeansException {
-        Object bean = getSingleton(name);
-        if (bean != null) {
-            System.out.println("从缓存中获取到Bean： " + name);
-            return typeCheckAndCast(bean, requiredType, name);
+    // TODO 简单实现
+    protected <T> T doGetBean(
+            String beanName, @Nullable Class<T> requiredType, @Nullable Object @Nullable [] args)
+            throws BeansException {
+        Object bean = getSingleton(beanName);
+        if (bean != null && args == null) {
+            if (log.isTraceEnabled()) {
+                if (isSingletonCurrentlyInCreation(beanName)) {
+                    log.trace("返回缓存的单例Bean '{}' 实例，尚未完全初始化 - 这是循环引用的结果", beanName);
+                } else {
+                    log.trace("返回缓存的单例Bean '{}' 实例", beanName);
+                }
+            }
+            return typeCheckAndCast(bean, requiredType, beanName);
         }
 
-        BeanDefinition beanDefinition = getBeanDefinition(name);
+        BeanDefinition beanDefinition = getBeanDefinition(beanName);
 
         if (beanDefinition.isSingleton()) {
-            bean = getSingleton(name, () -> {
+            bean = getSingleton(beanName, () -> {
                 try {
-                    return createBean(name, beanDefinition, args);
+                    return createBean(beanName, beanDefinition, args);
                 } catch (Exception ex) {
-                    throw new BeansException("创建Bean[" + name + "]失败", ex);
+                    throw new BeansException("创建Bean[" + beanName + "]失败", ex);
                 }
             });
-            System.out.println("创建并缓存单例bean: " + name);
+            System.out.println("创建并缓存单例bean: " + beanName);
         } else {
-            bean = createBean(name, beanDefinition, args);
-            System.out.println("创建原型Bean: " + name);
+            bean = createBean(beanName, beanDefinition, args);
+            System.out.println("创建原型Bean: " + beanName);
         }
-        return typeCheckAndCast(bean, requiredType, name);
+        return typeCheckAndCast(bean, requiredType, beanName);
     }
 
     private <T> T typeCheckAndCast(Object bean, Class<T> requiredType, String beanName) {
         if (requiredType != null) {
             if (!requiredType.isInstance(bean)) {
-                throw new BeansException("Bean '" + beanName + "'的类型不匹配。期望类型：" + requiredType.getName()
-                        + ", 实际类型：" + bean.getClass().getName());
+                throw new BeanNotOfRequiredTypeException(beanName, requiredType, bean.getClass());
             }
             return requiredType.cast(bean); // 类型安全转换
         }
@@ -122,7 +146,8 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
      * @return Bean实例
      * @throws BeansException 如果创建Bean失败
      */
-    protected abstract Object createBean(String beanName, BeanDefinition beanDefinition, Object[] args) throws BeansException;
+    protected abstract Object createBean(String beanName, BeanDefinition beanDefinition, @Nullable Object @Nullable [] args)
+            throws BeansException;
 
     /**
      * 判断是否包含指定名称的BeanDefinition
@@ -132,21 +157,20 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
      */
     protected abstract boolean containsBeanDefinition(String beanName);
 
-    /**
-     * 执行BeanPostProcessor的前置处理
-     *
-     * @param existingBean 现有的Bean实例
-     * @param beanName     Bean名称
-     * @return 处理后的Bean实例
-     */
-    public abstract Object applyBeanPostProcessorsBeforeInitialization(Object existingBean, String beanName) throws BeansException;
+    @Override
+    public @Nullable BeanFactory getParentBeanFactory() {
+        return this.parentBeanFactory;
+    }
 
-    /**
-     * 执行BeanPostProcessor的后置处理
-     *
-     * @param existingBean 现有的Bean实例
-     * @param beanName     Bean名称
-     * @return 处理后的Bean实例
-     */
-    public abstract Object applyBeanPostProcessorsAfterInitialization(Object existingBean, String beanName) throws BeansException;
+    @Override
+    public void setParentBeanFactory(@Nullable BeanFactory parentBeanFactory) {
+        if (this.parentBeanFactory != null && this.parentBeanFactory != parentBeanFactory) {
+            throw new IllegalStateException("Already associated with parent BeanFactory: " + this.parentBeanFactory);
+        }
+        if (this == parentBeanFactory) {
+            throw new IllegalStateException("Cannot set parent bean factory to self");
+        }
+        this.parentBeanFactory = parentBeanFactory;
+    }
+
 }

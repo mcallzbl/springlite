@@ -3,6 +3,7 @@ package com.mcallzbl.myspring.beans.factory.support;
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.core.io.Resource;
 import com.mcallzbl.myspring.core.io.ResourceLoader;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author mcallzbl
@@ -28,7 +29,7 @@ public interface BeanDefinitionReader {
      *
      * @return 资源加载器
      */
-    ResourceLoader getResourceLoader();
+    @Nullable ResourceLoader getResourceLoader();
 
     /**
      * 从资源中加载Bean定义

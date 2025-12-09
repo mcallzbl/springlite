@@ -4,12 +4,19 @@ import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.DisposableBean;
 import com.mcallzbl.myspring.beans.factory.ObjectFactory;
 import com.mcallzbl.myspring.beans.factory.config.SingletonBeanRegistry;
+import com.mcallzbl.myspring.util.Assert;
+import com.mcallzbl.myspring.util.StringUtils;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * @author mcallzbl
@@ -18,10 +25,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
 
+    final Lock singletonLock = new ReentrantLock();
     /**
      * 一级缓存：完全初始化好的
      */
-    private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>();
+    private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>(256);
 
     /**
      * 二级缓存： 提前曝光的单例对象（未完全初始化）
@@ -36,7 +44,7 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
     /**
      * 正在创建中的单例Bean名称集合
      */
-    private final Set<String> singletonsCurrentlyInCreation = ConcurrentHashMap.newKeySet();
+    private final Set<String> singletonsCurrentlyInCreation = ConcurrentHashMap.newKeySet(16);
 
 
     /**
@@ -44,6 +52,8 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      * 使用LinkedHashMap保证销毁顺序与注册顺序相反
      */
     private final Map<String, DisposableBean> disposableBeans = new LinkedHashMap<>();
+    protected Logger log = LoggerFactory.getLogger(getClass());
+    private volatile boolean singletonsCurrentlyInDestruction = false;
 
     /**
      * 获取单例Bean
@@ -52,27 +62,41 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      * @return Bean实例
      */
     @Override
-    public Object getSingleton(String beanName) {
+    public @Nullable Object getSingleton(String beanName) {
         Object singletonObject = singletonObjects.get(beanName);
 
         if (singletonObject == null && isSingletonCurrentlyInCreation(beanName)) {
-            synchronized (this.singletonObjects) {
-                singletonObject = earlySingletonObjects.get(beanName);
+            singletonObject = this.earlySingletonObjects.get(beanName);
 
-                if (singletonObject == null) {
-                    ObjectFactory<?> singletonFactory = singletonFactories.get(beanName);
-                    if (singletonFactory != null) {
-                        singletonObject = singletonFactory.getObject();
-
-                        earlySingletonObjects.put(beanName, singletonObject);
-                        singletonFactories.remove(beanName);
+            if (singletonObject == null) {
+                if (!this.singletonLock.tryLock()) {
+                    return null;
+                }
+                try {
+                    singletonObject = this.singletonObjects.get(beanName);
+                    if (singletonObject == null) {
+                        singletonObject = this.earlySingletonObjects.get(beanName);
+                        if (singletonObject == null) {
+                            ObjectFactory<?> singletonFactory = this.singletonFactories.get(beanName);
+                            if (singletonFactory != null) {
+                                singletonObject = singletonFactory.getObject();
+                                if (this.singletonFactories.remove(beanName) != null) {
+                                    this.earlySingletonObjects.put(beanName, singletonObject);
+                                } else {
+                                    singletonObject = this.singletonObjects.get(beanName);
+                                }
+                            }
+                        }
                     }
+                } finally {
+                    this.singletonLock.unlock();
                 }
             }
         }
         return singletonObject;
     }
 
+    // TODO 创建单例
     public Object getSingleton(String beanName, ObjectFactory<?> singletonFactory) {
         synchronized (this.singletonObjects) {
             Object singletonObject = singletonObjects.get(beanName);
@@ -101,12 +125,14 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      * @param singletonFactory 单例工厂
      */
     protected void addSingletonFactory(String beanName, ObjectFactory<?> singletonFactory) {
+        // TODO spring原版不带锁,需要考虑一下
         synchronized (this.singletonObjects) {
             if (!this.singletonObjects.containsKey(beanName)) {
                 this.singletonFactories.put(beanName, singletonFactory);
                 this.earlySingletonObjects.remove(beanName);
             }
         }
+
     }
 
     /**
@@ -116,11 +142,14 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      * @param singletonObject 单例Bean
      */
     protected void addSingleton(String beanName, Object singletonObject) {
-        synchronized (this.singletonObjects) {
-            this.singletonObjects.put(beanName, singletonObject);
-            this.singletonFactories.remove(beanName);
-            this.earlySingletonObjects.remove(beanName);
+        Object oldObject = this.singletonObjects.putIfAbsent(beanName, singletonObject);
+        if (oldObject != null) {
+            throw new IllegalStateException("Could not register object [" + singletonObject +
+                    "] under bean name '" + beanName + "': there is already object [" + oldObject + "] bound");
         }
+        this.singletonFactories.remove(beanName);
+        this.earlySingletonObjects.remove(beanName);
+//        this.registeredSingletons.add(beanName);
     }
 
     /**
@@ -151,7 +180,7 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      * @param beanName Bean名称
      * @return 是否正在创建中
      */
-    public boolean isSingletonCurrentlyInCreation(String beanName) {
+    public boolean isSingletonCurrentlyInCreation(@Nullable String beanName) {
         return this.singletonsCurrentlyInCreation.contains(beanName);
     }
 
@@ -163,7 +192,14 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      */
     @Override
     public void registerSingleton(String beanName, Object singletonObject) {
-
+        Assert.notNull(beanName, "Bean名称不能为空");
+        Assert.notNull(singletonObject, "单例对象不能为空");
+        this.singletonLock.lock();
+        try {
+            addSingleton(beanName, singletonObject);
+        } finally {
+            this.singletonLock.unlock();
+        }
     }
 
     /**
@@ -173,7 +209,9 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      * @param bean     需要销毁的Bean
      */
     public void registerDisposableBean(String beanName, DisposableBean bean) {
-        disposableBeans.put(beanName, bean);
+        synchronized (this.disposableBeans) {
+            this.disposableBeans.put(beanName, bean);
+        }
     }
 
     /**
@@ -181,9 +219,16 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
      * 按照注册的相反顺序销毁Bean
      */
     public void destroySingletons() {
-        Set<String> beanNames = this.disposableBeans.keySet();
-        String[] disposableBeanNames = beanNames.toArray(new String[0]);
+        if (log.isTraceEnabled()) {
+            log.trace("Destroying singletons in {}", this);
+        }
+        this.singletonsCurrentlyInDestruction = true;
 
+        Set<String> beanNames = this.disposableBeans.keySet();
+        String[] disposableBeanNames;
+        synchronized (this.disposableBeans) {
+            disposableBeanNames = StringUtils.toStringArray(this.disposableBeans.keySet());
+        }
         for (int i = disposableBeanNames.length - 1; i >= 0; i--) {
             String beanName = disposableBeanNames[i];
             DisposableBean disposableBean = disposableBeans.remove(beanName);
@@ -193,11 +238,20 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
                 throw new BeansException("销毁Bean[" + beanName + "]时发生异常", e);
             }
         }
-        this.singletonObjects.clear();
-        this.earlySingletonObjects.clear();
-        this.singletonFactories.clear();
-        this.singletonsCurrentlyInCreation.clear();
+        this.singletonLock.lock();
+        try {
+            clearSingletonCache();
+        } finally {
+            this.singletonLock.unlock();
+        }
 
+    }
+
+    protected void clearSingletonCache() {
+        this.singletonObjects.clear();
+        this.singletonFactories.clear();
+        this.earlySingletonObjects.clear();
+        this.singletonsCurrentlyInDestruction = false;
     }
 
     /**

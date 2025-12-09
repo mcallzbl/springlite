@@ -67,6 +67,7 @@ public class StringUtils {
      */
     private static final char FOLDER_SEPARATOR_CHAR = '/';
 
+
     /**
      * 检查字符串是否有长度（不为null且不为空）
      *
@@ -402,4 +403,5 @@ public class StringUtils {
         }
         return sb;
     }
+
 }

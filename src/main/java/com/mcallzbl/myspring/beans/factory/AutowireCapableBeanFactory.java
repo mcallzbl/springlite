@@ -37,23 +37,4 @@ public interface AutowireCapableBeanFactory extends BeanFactory {
      */
     void autowireBean(Object existingBean, String beanName) throws BeansException;
 
-    /**
-     * 应用BeanPostProcessor的前置处理
-     *
-     * @param existingBean 已存在的Bean实例
-     * @param beanName     Bean名称
-     * @return 处理后的Bean
-     * @throws BeansException 如果处理过程中发生错误
-     */
-    Object applyBeanPostProcessorsBeforeInitialization(Object existingBean, String beanName) throws BeansException;
-
-    /**
-     * 应用BeanPostProcessor的后置处理
-     *
-     * @param existingBean 已存在的Bean实例
-     * @param beanName     Bean名称
-     * @return 处理后的Bean
-     * @throws BeansException 如果处理过程中发生错误
-     */
-    Object applyBeanPostProcessorsAfterInitialization(Object existingBean, String beanName) throws BeansException;
 }

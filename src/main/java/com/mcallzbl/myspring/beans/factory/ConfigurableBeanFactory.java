@@ -57,4 +57,6 @@ public interface ConfigurableBeanFactory extends HierarchicalBeanFactory, Single
      * 销毁单例Bean
      */
     void destroySingletons();
+
+    void setParentBeanFactory(BeanFactory parentBeanFactory) throws IllegalStateException;
 } 

@@ -16,20 +16,17 @@ import java.util.concurrent.ConcurrentHashMap;
  * @version 1.0
  * @since 2025/11/3
  */
-public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFactory implements ConfigurableListableBeanFactory, BeanDefinitionRegistry {
+public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFactory
+        implements ConfigurableListableBeanFactory, BeanDefinitionRegistry {
 //    private final Map<Class<?>, Object> beanSingletonMap = new HashMap<>();
 
-    private final Map<String, BeanDefinition> beanDefinitionMap = new HashMap<>();
+    private final Map<String, BeanDefinition> beanDefinitionMap = new ConcurrentHashMap<>(256);
 
     /**
      * 作用域容器
      */
     private final Map<String, Scope> scopes = new ConcurrentHashMap<>(8);
 
-    /**
-     * 父BeanFactory
-     */
-    private BeanFactory parentBeanFactory;
 
     /**
      *
@@ -235,20 +232,6 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
     }
 
     @Override
-    public BeanFactory getParentBeanFactory() {
-        return this.parentBeanFactory;
-    }
-
-    /**
-     * 设置父BeanFactory
-     *
-     * @param parentBeanFactory 父BeanFactory
-     */
-    public void setParentBeanFactory(BeanFactory parentBeanFactory) {
-        this.parentBeanFactory = parentBeanFactory;
-    }
-
-    @Override
     public boolean containsLocalBean(String name) {
         return containsBeanDefinition(name);
     }
@@ -259,6 +242,7 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
         if (beanDefinition != null) {
             return beanDefinition.getBeanClass();
         }
+        BeanFactory parentBeanFactory = getParentBeanFactory();
         if (parentBeanFactory != null) {
             if (parentBeanFactory instanceof ConfigurableBeanFactory) {
                 return ((ConfigurableBeanFactory) parentBeanFactory).getType(name);
