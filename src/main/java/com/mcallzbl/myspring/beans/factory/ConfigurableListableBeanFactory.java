@@ -2,7 +2,6 @@ package com.mcallzbl.myspring.beans.factory;
 
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
-import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
 
 /**
  * @author mcallzbl
@@ -32,13 +31,13 @@ public interface ConfigurableListableBeanFactory
      *
      * @return Bean定义名称数组
      */
-    @Override
-    String[] getBeanDefinitionNames();
+//    @Override
+//    String[] getBeanDefinitionNames();
 
     /**
      * 添加BeanPostProcessor
      *
      * @param beanPostProcessor 要添加的处理器
      */
-    void addBeanPostProcessor(BeanPostProcessor beanPostProcessor);
+//    void addBeanPostProcessor(BeanPostProcessor beanPostProcessor);
 }

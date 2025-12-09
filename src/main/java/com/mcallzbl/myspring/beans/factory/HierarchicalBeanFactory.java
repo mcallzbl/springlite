@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.beans.factory;
 
+import org.jspecify.annotations.Nullable;
+
 public interface HierarchicalBeanFactory extends BeanFactory {
 
     /**
@@ -7,7 +9,7 @@ public interface HierarchicalBeanFactory extends BeanFactory {
      *
      * @return 父BeanFactory，如果没有则返回null
      */
-    BeanFactory getParentBeanFactory();
+    @Nullable BeanFactory getParentBeanFactory();
 
     /**
      * 检查本地BeanFactory是否包含指定名称的Bean

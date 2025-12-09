@@ -1,5 +1,7 @@
 package com.mcallzbl.myspring.beans.factory.config;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * 单例Bean注册表接口
  * 定义获取单例Bean的方法
@@ -12,7 +14,7 @@ public interface SingletonBeanRegistry {
      * @param beanName Bean名称
      * @return Bean实例
      */
-    Object getSingleton(String beanName);
+    @Nullable Object getSingleton(String beanName);
 
     /**
      * 注册单例Bean

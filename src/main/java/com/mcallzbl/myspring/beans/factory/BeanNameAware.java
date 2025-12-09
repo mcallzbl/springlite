@@ -8,7 +8,7 @@ package com.mcallzbl.myspring.beans.factory;
  * BeanNameAware接口
  * 实现此接口的Bean会在创建过程中被注入Bean名称
  */
-public interface BeanNameAware {
+public interface BeanNameAware extends Aware {
 
     /**
      * 设置Bean名称

@@ -3,12 +3,13 @@ package com.mcallzbl.myspring.beans.factory;
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
 import com.mcallzbl.myspring.beans.factory.config.Scope;
+import com.mcallzbl.myspring.beans.factory.config.SingletonBeanRegistry;
 
 /**
  * 可配置的BeanFactory接口
  * 提供配置BeanFactory的方法
  */
-public interface ConfigurableBeanFactory extends HierarchicalBeanFactory {
+public interface ConfigurableBeanFactory extends HierarchicalBeanFactory, SingletonBeanRegistry {
 
     /**
      * 单例作用域

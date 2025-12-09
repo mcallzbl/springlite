@@ -1,6 +1,7 @@
 package com.mcallzbl.myspring.beans.factory;
 
 import com.mcallzbl.myspring.beans.BeansException;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
@@ -17,7 +18,7 @@ public interface ListableBeanFactory extends BeanFactory {
      * @return Bean名称到Bean实例的映射
      * @throws BeansException 如果获取失败
      */
-    <T> Map<String, T> getBeansOfType(Class<T> type) throws BeansException;
+    <T> Map<String, T> getBeansOfType(@Nullable Class<T> type) throws BeansException;
 
     /**
      * 获取所有Bean定义的名称

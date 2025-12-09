@@ -9,6 +9,7 @@ import com.mcallzbl.myspring.beans.BeansException;
  *
  * @param <T> 创建对象的类型
  */
+@FunctionalInterface
 public interface ObjectFactory<T> {
 
     /**

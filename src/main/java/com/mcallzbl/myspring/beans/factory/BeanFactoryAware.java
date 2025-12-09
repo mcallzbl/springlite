@@ -10,7 +10,7 @@ import com.mcallzbl.myspring.beans.BeansException;
  * BeanFactoryAware接口
  * 实现此接口的Bean会在创建过程中被注入BeanFactory
  */
-public interface BeanFactoryAware {
+public interface BeanFactoryAware extends Aware {
 
     /**
      * 设置BeanFactory

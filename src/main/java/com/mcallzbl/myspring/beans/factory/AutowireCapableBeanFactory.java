@@ -29,15 +29,6 @@ public interface AutowireCapableBeanFactory extends BeanFactory {
     int AUTOWIRE_NO = 0;
 
     /**
-     * 创建一个新的Bean实例
-     *
-     * @param beanClass Bean类
-     * @return Bean实例
-     * @throws BeansException 如果创建过程中发生错误
-     */
-//    Object createBean(Class<?> beanClass) throws BeansException;
-
-    /**
      * 自动装配一个已存在的Bean实例
      *
      * @param existingBean 已存在的Bean实例
