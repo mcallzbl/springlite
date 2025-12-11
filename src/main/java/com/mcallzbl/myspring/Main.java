@@ -16,7 +16,7 @@ interface ITestService {
  * @version 1.0
  * @since 2025/12/10
  */
-public class Math {
+public class Main {
     static void main() {
         ProxyFactory pf = new ProxyFactory(new TestService());
         AspectJExpressionPointcut pointcut = new AspectJExpressionPointcut();
