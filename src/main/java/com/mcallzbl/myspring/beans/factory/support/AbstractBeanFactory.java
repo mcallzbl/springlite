@@ -91,31 +91,63 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
             throws BeansException {
         Object bean = getSingleton(beanName);
         if (bean != null && args == null) {
-            if (log.isTraceEnabled()) {
+            log.atTrace().log(() -> {
                 if (isSingletonCurrentlyInCreation(beanName)) {
-                    log.trace("返回缓存的单例Bean '{}' 实例，尚未完全初始化 - 这是循环引用的结果", beanName);
+                    return String.format("返回缓存的单例Bean '%s' 实例，尚未完全初始化 - 这是循环引用的结果", beanName);
                 } else {
-                    log.trace("返回缓存的单例Bean '{}' 实例", beanName);
+                    return String.format("返回缓存的单例Bean '%s' 实例", beanName);
                 }
-            }
+            });
             return typeCheckAndCast(bean, requiredType, beanName);
         }
 
-        BeanDefinition beanDefinition = getBeanDefinition(beanName);
+        BeanFactory parentBeanFactory = getParentBeanFactory();
+        if (parentBeanFactory != null && !containsBeanDefinition(beanName)) {
+            if (parentBeanFactory instanceof AbstractBeanFactory abf) {
+                return abf.doGetBean(beanName, requiredType, args);
+            } else if (args != null) {
+                return (T) parentBeanFactory.getBean(beanName, args);
+            } else {
+                return (T) parentBeanFactory.getBean(beanName);
+            }
+        }
 
+        BeanDefinition beanDefinition = getBeanDefinition(beanName);
+        // TODO 解决依赖
         if (beanDefinition.isSingleton()) {
             bean = getSingleton(beanName, () -> {
                 try {
                     return createBean(beanName, beanDefinition, args);
-                } catch (Exception ex) {
+                } catch (BeansException ex) {
+                    destroySingleton(beanName);
                     throw new BeansException("创建Bean[" + beanName + "]失败", ex);
                 }
             });
-            System.out.println("创建并缓存单例bean: " + beanName);
-        } else {
+            return typeCheckAndCast(bean, requiredType, beanName);
+        } else if (beanDefinition.isPrototype()) {
+            // TODO 需要给原型前后做标识
             bean = createBean(beanName, beanDefinition, args);
             System.out.println("创建原型Bean: " + beanName);
+        } else {
+            String scopeName = beanDefinition.getScope();
+            if (!StringUtils.hasLength(scopeName)) {
+                throw new IllegalStateException("'" + beanName + "'" + "没有scope定义");
+            }
+            Scope scope = scopes.get(scopeName);
+            if (scope == null) {
+                throw new IllegalStateException("没有为作用域名称 '" + scopeName + "' 注册Scope");
+            }
+            try {
+                Object scopedInstance = scope.get(beanName, () -> {
+                    // TODO 需要给原型前后做标识
+                    return createBean(beanName, beanDefinition, args);
+                });
+            } catch (IllegalStateException ex) {
+                throw new BeansException(beanName + " 作用域 '" + scopeName + "' 对当前线程未激活；如果您打算从单例中引用此Bean，请考虑" +
+                        "为其定义一个作用域代理", ex);
+            }
         }
+
         return typeCheckAndCast(bean, requiredType, beanName);
     }
 

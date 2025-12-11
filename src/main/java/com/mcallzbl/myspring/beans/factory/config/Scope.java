@@ -1,6 +1,7 @@
 package com.mcallzbl.myspring.beans.factory.config;
 
 import com.mcallzbl.myspring.beans.factory.ObjectFactory;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Bean作用域接口
@@ -23,7 +24,7 @@ public interface Scope {
      * @param name Bean名称
      * @return 被移除的对象，如果没有找到则返回null
      */
-    Object remove(String name);
+    @Nullable Object remove(String name);
 
     /**
      * 注册销毁回调函数
@@ -40,5 +41,7 @@ public interface Scope {
      *
      * @return 会话标识，如果没有则返回null
      */
-    String getConversationId();
+    default @Nullable String getConversationId() {
+        return null;
+    }
 } 

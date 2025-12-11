@@ -247,6 +247,11 @@ public class DefaultSingletonBeanRegistry implements SingletonBeanRegistry {
 
     }
 
+    public void destroySingleton(String beanName) {
+        // TODO 完成单例的销毁
+
+    }
+
     protected void clearSingletonCache() {
         this.singletonObjects.clear();
         this.singletonFactories.clear();
