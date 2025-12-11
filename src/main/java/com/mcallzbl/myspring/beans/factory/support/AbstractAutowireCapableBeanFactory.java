@@ -8,6 +8,7 @@ import com.mcallzbl.myspring.beans.factory.*;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
 import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
 import com.mcallzbl.myspring.beans.factory.config.BeanReference;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -41,15 +42,24 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
     }
 
     @Override
-    protected Object createBean(String beanName, BeanDefinition beanDefinition, Object[] args) throws BeansException {
+    @SuppressWarnings("unchecked")
+    public <T> T createBean(Class<T> beanClass) throws BeansException {
+        BeanDefinition bd = new BeanDefinition(beanClass);
+        bd.setScope(SCOPE_PROTOTYPE);
+        return (T) createBean(beanClass.getName(), bd, null);
+    }
+
+    @Override
+    protected Object createBean(String beanName, BeanDefinition beanDefinition, @Nullable Object @Nullable [] args)
+            throws BeansException {
         Object bean = null;
         bean = createBeanInstance(beanDefinition, beanName, args);
-
+        log.trace("正在创建Bean '{}' 的实例", beanName);
         try {
             if (beanDefinition.isSingleton()) {
                 final Object finalBean = bean;
                 addSingletonFactory(beanName, () -> getEarlyBeanReference(beanName, beanDefinition, finalBean));
-                System.out.println("将Bean[" + beanName + "]提前曝光到三级缓存");
+                log.info("将Bean[" + beanName + "]提前曝光到三级缓存");
             }
 
             // 创建Bean包装器
@@ -64,9 +74,9 @@ public abstract class AbstractAutowireCapableBeanFactory extends AbstractBeanFac
         }
         registerDisposableBeanIfNecessary(beanName, bean, beanDefinition);
 
-        if (beanDefinition.isSingleton()) {
-            registerSingleton(beanName, bean);
-        }
+//        if (beanDefinition.isSingleton()) {
+//            registerSingleton(beanName, bean);
+//        }
 
         return bean;
 

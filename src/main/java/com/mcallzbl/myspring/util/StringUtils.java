@@ -20,7 +20,7 @@ import java.util.*;
  * @version 1.0
  * @since 2025/12/7
  */
-public class StringUtils {
+public abstract class StringUtils {
 
     /**
      * Windows文件夹分隔符字符

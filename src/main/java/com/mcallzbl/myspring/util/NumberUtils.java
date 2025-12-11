@@ -8,7 +8,7 @@ import java.math.BigInteger;
  * @version 1.0
  * @since 2025/12/8
  */
-public class NumberUtils {
+public abstract class NumberUtils {
 
     @SuppressWarnings("unchecked")
     public static <T extends Number> T parseNumber(String text, Class<T> targetClass) {

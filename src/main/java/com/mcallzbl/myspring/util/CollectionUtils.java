@@ -9,7 +9,7 @@ import java.util.Collection;
  * @version 1.0
  * @since 2025/12/7
  */
-public class CollectionUtils {
+public abstract class CollectionUtils {
     /**
      * Return {@code true} if the supplied Collection is {@code null} or empty.
      * Otherwise, return {@code false}.

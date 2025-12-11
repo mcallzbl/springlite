@@ -37,4 +37,6 @@ public interface AutowireCapableBeanFactory extends BeanFactory {
      */
     void autowireBean(Object existingBean, String beanName) throws BeansException;
 
+    <T> T createBean(Class<T> beanClass) throws BeansException;
+
 }

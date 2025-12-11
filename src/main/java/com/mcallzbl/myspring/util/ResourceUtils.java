@@ -10,7 +10,7 @@ import java.net.*;
  * @version 1.0
  * @since 2025/12/7
  */
-public class ResourceUtils {
+public abstract class ResourceUtils {
     /**
      * 类路径URL前缀: "classpath:"
      */

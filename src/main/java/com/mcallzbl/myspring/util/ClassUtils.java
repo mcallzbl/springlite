@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  * @version 1.0
  * @since 2025/11/4
  */
-public class ClassUtils {
+public abstract class ClassUtils {
 
     /**
      * 获取默认的类加载器

@@ -1,10 +1,10 @@
 package com.mcallzbl.myspring.beans.factory.support;
 
+import com.mcallzbl.myspring.beans.BeanInstantiationException;
 import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
 
 import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 
 /**
  * @author mcallzbl
@@ -19,28 +19,22 @@ public class SimpleInstantiationStrategy implements InstantiationStrategy {
     @Override
     public Object instantiate(BeanDefinition beanDefinition, String beanName, Constructor<?> ctor, Object[] args) throws BeansException {
         Class<?> clazz = beanDefinition.getBeanClass();
-        try {
-            if (ctor != null) {
-                // 参数校验
-                if (args == null) {
-                    args = new Object[0];
-                }
-
-                // 检查参数个数是否匹配
-                if (args.length != ctor.getParameterCount()) {
-                    throw new BeansException("构造函数参数个数不匹配: " + beanName +
-                            "，期望 " + ctor.getParameterCount() + " 个参数，但提供了 " + args.length + " 个参数");
-                }
-
-                // 使用指定构造函数实例化
-                return ctor.newInstance(args);
-            } else {
-                // 使用默认构造函数实例化
-                return clazz.getDeclaredConstructor().newInstance();
-            }
-        } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
-                 NoSuchMethodException e) {
-            throw new BeansException("实例化Bean失败 [" + beanName + "]", e);
+        if (clazz.isInterface()) {
+            throw new BeanInstantiationException(clazz, "指定的类是一个接口");
         }
+        Constructor<?> constructorToUse;
+        if (ctor != null) {
+            constructorToUse = ctor;
+        } else {
+            try {
+                constructorToUse = clazz.getDeclaredConstructor();
+            } catch (Throwable ex) {
+                throw new BeanInstantiationException(clazz, "未找到默认构造器", ex);
+            }
+        }
+        if (args == null || args.length == 0) {
+            return BeanUtils.instantiateClass(constructorToUse);
+        }
+        return BeanUtils.instantiateClass(constructorToUse, args);
     }
 }
