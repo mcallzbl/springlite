@@ -1,0 +1,42 @@
+package com.mcallzbl.springlite.beans.factory;
+
+import com.mcallzbl.springlite.beans.BeansException;
+
+/**
+ * 自动装配的BeanFactory接口
+ * 提供自动装配Bean的方法
+ */
+public interface AutowireCapableBeanFactory extends BeanFactory {
+
+    /**
+     * 自动装配：按类型
+     */
+    int AUTOWIRE_BY_TYPE = 1;
+
+    /**
+     * 自动装配：按名称
+     */
+    int AUTOWIRE_BY_NAME = 2;
+
+    /**
+     * 自动装配：构造函数
+     */
+    int AUTOWIRE_CONSTRUCTOR = 3;
+
+    /**
+     * 不自动装配
+     */
+    int AUTOWIRE_NO = 0;
+
+    /**
+     * 自动装配一个已存在的Bean实例
+     *
+     * @param existingBean 已存在的Bean实例
+     * @param beanName     Bean名称
+     * @throws BeansException 如果装配过程中发生错误
+     */
+    void autowireBean(Object existingBean, String beanName) throws BeansException;
+
+    <T> T createBean(Class<T> beanClass) throws BeansException;
+
+}
