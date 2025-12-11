@@ -6,12 +6,16 @@ import com.mcallzbl.myspring.beans.factory.BeanNotOfRequiredTypeException;
 import com.mcallzbl.myspring.beans.factory.ConfigurableBeanFactory;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
 import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
+import com.mcallzbl.myspring.beans.factory.config.Scope;
 import com.mcallzbl.myspring.util.Assert;
+import com.mcallzbl.myspring.util.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -26,6 +30,7 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
      * BeanPostProcessor列表
      */
     private final List<BeanPostProcessor> beanPostProcessors = new CopyOnWriteArrayList<>();
+    private final Map<String, Scope> scopes = new LinkedHashMap<>(8);
     private @Nullable BeanFactory parentBeanFactory;
 
     /**
@@ -165,12 +170,38 @@ public abstract class AbstractBeanFactory extends DefaultSingletonBeanRegistry i
     @Override
     public void setParentBeanFactory(@Nullable BeanFactory parentBeanFactory) {
         if (this.parentBeanFactory != null && this.parentBeanFactory != parentBeanFactory) {
-            throw new IllegalStateException("Already associated with parent BeanFactory: " + this.parentBeanFactory);
+            throw new IllegalStateException("已经关联了父级BeanFactory: " + this.parentBeanFactory);
         }
         if (this == parentBeanFactory) {
-            throw new IllegalStateException("Cannot set parent bean factory to self");
+            throw new IllegalStateException("不能将父级BeanFactory设置为自己");
         }
         this.parentBeanFactory = parentBeanFactory;
+    }
+
+    @Override
+    public void registerScope(String scopeName, Scope scope) {
+        Assert.notNull(scopeName, "作用域标识符不能为空");
+        Assert.notNull(scope, "作用域不能为空");
+        if (SCOPE_SINGLETON.equals(scopeName) || SCOPE_PROTOTYPE.equals(scopeName)) {
+            throw new IllegalArgumentException("不能替换现有的作用域 'singleton' 和 'prototype'");
+        }
+        Scope previous = this.scopes.put(scopeName, scope);
+        if (previous != null && previous != scope) {
+            log.debug("替换作用域 '{}' 从 [{}] 到 [{}]", scopeName, previous, scope);
+        } else {
+            log.trace("注册作用域 '{}' 使用实现 [{}]", scopeName, scope);
+        }
+    }
+
+    @Override
+    public String[] getRegisteredScopeNames() {
+        return StringUtils.toStringArray(this.scopes.keySet());
+    }
+
+    @Override
+    public @Nullable Scope getRegisteredScope(String scopeName) {
+        Assert.notNull(scopeName, "作用域标识符不能为空");
+        return this.scopes.get(scopeName);
     }
 
 }

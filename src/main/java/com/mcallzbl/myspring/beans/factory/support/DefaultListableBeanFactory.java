@@ -5,7 +5,6 @@ import com.mcallzbl.myspring.beans.factory.BeanFactory;
 import com.mcallzbl.myspring.beans.factory.ConfigurableBeanFactory;
 import com.mcallzbl.myspring.beans.factory.ConfigurableListableBeanFactory;
 import com.mcallzbl.myspring.beans.factory.config.BeanDefinition;
-import com.mcallzbl.myspring.beans.factory.config.Scope;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -25,7 +24,7 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
     /**
      * 作用域容器
      */
-    private final Map<String, Scope> scopes = new ConcurrentHashMap<>(8);
+//    private final Map<String, Scope> scopes = new ConcurrentHashMap<>(8);
 
 
     /**
@@ -252,13 +251,4 @@ public class DefaultListableBeanFactory extends AbstractAutowireCapableBeanFacto
         throw new BeansException("找不到名为 '" + name + "' 的Bean定义");
     }
 
-    @Override
-    public void registerScope(String scopeName, Scope scope) {
-        this.scopes.put(scopeName, scope);
-    }
-
-    @Override
-    public Scope getRegisteredScope(String scopeName) {
-        return this.scopes.get(scopeName);
-    }
 }

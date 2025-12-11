@@ -4,6 +4,7 @@ import com.mcallzbl.myspring.beans.BeansException;
 import com.mcallzbl.myspring.beans.factory.config.BeanPostProcessor;
 import com.mcallzbl.myspring.beans.factory.config.Scope;
 import com.mcallzbl.myspring.beans.factory.config.SingletonBeanRegistry;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 可配置的BeanFactory接口
@@ -35,7 +36,9 @@ public interface ConfigurableBeanFactory extends HierarchicalBeanFactory, Single
      * @param scopeName 作用域名称
      * @return 作用域实现，如果未找到则返回null
      */
-    Scope getRegisteredScope(String scopeName);
+    @Nullable Scope getRegisteredScope(String scopeName);
+
+    String[] getRegisteredScopeNames();
 
     /**
      * 获取Bean的类型
