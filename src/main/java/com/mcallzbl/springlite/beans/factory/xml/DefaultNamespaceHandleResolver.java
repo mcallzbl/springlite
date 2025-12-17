@@ -56,11 +56,13 @@ public class DefaultNamespaceHandleResolver implements NamespaceHandlerResolver 
     private void loadHandlerMappings(String handlerMappingsLocation) {
         Properties mappings = new Properties();
         try (InputStream in = ClassUtils.getDefaultClassLoader().getResourceAsStream(handlerMappingsLocation)) {
-            mappings.load(in);
-            for (Map.Entry<Object, Object> entry : mappings.entrySet()) {
-                String namespaceUri = entry.getKey().toString();
-                String handlerClassName = entry.toString();
-                handlerMappings.put(namespaceUri, handlerClassName);
+            if (in != null) {
+                mappings.load(in);
+                for (Map.Entry<Object, Object> entry : mappings.entrySet()) {
+                    String namespaceUri = entry.getKey().toString();
+                    String handlerClassName = entry.toString();
+                    handlerMappings.put(namespaceUri, handlerClassName);
+                }
             }
         } catch (IOException ex) {
             throw new IllegalStateException("无法加载命名空间处理器映射: " + handlerMappingsLocation, ex);
